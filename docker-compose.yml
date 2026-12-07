@@ -1,0 +1,49 @@
+# Production-like local stack: PostgreSQL 16 + TimescaleDB, Redis, web (Django+SPA), market feed worker.
+#   cp backend/.env.example backend/.env   # set DJANGO_SECRET_KEY, DJANGO_DEBUG=false, hosts
+#   docker compose up -d --build
+#   docker compose exec web python manage.py createsuperuser
+#   docker compose exec web python manage.py setup_trdomode
+# Then open http://localhost:8000
+
+services:
+  db:
+    image: timescale/timescaledb:2.17.2-pg16
+    environment:
+      POSTGRES_DB: trdomode
+      POSTGRES_USER: trdomode
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-trdomode-local-only}
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trdomode"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+
+  web:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    env_file: backend/.env
+    environment:
+      DATABASE_URL: postgres://trdomode:${POSTGRES_PASSWORD:-trdomode-local-only}@db:5432/trdomode
+      REDIS_URL: redis://redis:6379/0
+      SECURE_SSL_REDIRECT: "false"   # terminate TLS at your load balancer / reverse proxy
+      MARKET_FEED_IN_WEB: "false"    # the `feed` service below runs the feed
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  feed:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    env_file: backend/.env
+    environment:
+      DATABASE_URL: postgres://trdomode:${POSTGRES_PASSWORD:-trdomode-local-only}@db:5432/trdomode
+      REDIS_URL: redis://redis:6379/0
+    command: ["python", "manage.py", "run_market_feed"]
+    depends_on:
+      db: { condition: service_healthy }
+      web: { condition: service_started }
+
+volumes:
+  dbdata:

@@ -1,0 +1,31 @@
+node_modules
+dist
+*.local
+.vite
+
+# backend
+backend/.env
+backend/db.sqlite3
+backend/staticfiles/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+*.local.json
+
+# generated outputs & local data
+reports/
+*.log
+*.sqlite3
+tsconfig.tsbuildinfo
+
+# third-party books (copyrighted, large)
+*.pdf
+
+# local tool settings
+.claude/

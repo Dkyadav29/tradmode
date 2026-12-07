@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TrdoMode Backend Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f7f8fa; --surface: #ffffff; --ink: #121826; --ink-2: #4a5263; --muted: #6b7385;
+    --line: #dfe3ea; --accent: #2a78d6; --ai: #6250d6; --up: #13804f; --warn: #a86400; --down: #c33c3b;
+    --chip: #eef1f6; --code: #f1f3f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1018; --surface: #111823; --ink: #e5e9f0; --ink-2: #b4bccb; --muted: #8b93a3;
+      --line: #222b39; --accent: #3987e5; --ai: #9085e9; --up: #3ec98a; --warn: #e3a33c; --down: #e66767;
+      --chip: #1a2230; --code: #161e2a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.6 Inter, system-ui, sans-serif; }
+  .page { max-width: 980px; margin: 0 auto; padding: 40px 16px 64px; }
+  header.cover { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 28px; }
+  .kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 8px; letter-spacing: -.01em; }
+  h2 { font-size: 20px; margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); letter-spacing: -.005em; }
+  h3 { font-size: 15px; margin: 22px 0 6px; }
+  p { margin: 8px 0; color: var(--ink); }
+  .lede { font-size: 15.5px; color: var(--ink-2); max-width: 760px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 12px; color: var(--ink-2); }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card h4 { margin: 0 0 4px; font-size: 13.5px; }
+  .card p { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .card .tag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 6px; font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--chip); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { font-family: 'JetBrains Mono', ui-monospace, monospace; white-space: nowrap; }
+  code, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 12px/1.55 'JetBrains Mono', ui-monospace, monospace; }
+  pre code { background: none; padding: 0; }
+  .callout { border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 14px 0; font-size: 13.5px; }
+  .callout.warn { border-color: var(--warn); }
+  .callout.ai { border-color: var(--ai); }
+  .callout strong { display: block; margin-bottom: 2px; }
+  .rec { color: var(--up); font-weight: 600; }
+  .warn-t { color: var(--warn); font-weight: 600; }
+  .ai-t { color: var(--ai); font-weight: 600; }
+  ul, ol { padding-left: 20px; margin: 6px 0; }
+  li { margin: 3px 0; }
+  .diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 12px 0; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .diagram text { font-family: Inter, system-ui, sans-serif; fill: var(--ink); }
+  .diagram .sub { fill: var(--muted); font-size: 10px; }
+  .diagram .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+  .diagram .box-accent { fill: var(--chip); stroke: var(--accent); stroke-width: 1.4; }
+  .diagram .box-ai { fill: var(--chip); stroke: var(--ai); stroke-width: 1.4; }
+  .diagram .box-ext { fill: var(--bg); stroke: var(--muted); stroke-dasharray: 4 3; stroke-width: 1.2; }
+  .diagram .edge { stroke: var(--muted); stroke-width: 1.3; fill: none; }
+  .diagram .label { font-size: 12px; font-weight: 600; }
+  .toc { columns: 2; font-size: 13px; margin: 8px 0 0; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .sources li { font-size: 12.5px; word-break: break-word; }
+  a { color: var(--accent); }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  @media (max-width: 640px) { .toc { columns: 1; } h1 { font-size: 24px; } table { font-size: 12px; } th, td { padding: 6px; } }
+  @media print {
+    :root { --bg: #fff; --surface: #fff; }
+    body { font-size: 11.5px; background: #fff; }
+    .page { max-width: none; padding: 0; }
+    h2 { break-after: avoid; }
+    h3 { break-after: avoid; }
+    table, .card, .diagram, .callout, pre { break-inside: avoid; }
+    a { color: var(--ink); text-decoration: none; }
+  }
+  .gantt-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 10px 0 4px; }
+  .gantt { display: grid; grid-template-columns: 190px repeat(26, minmax(18px, 1fr)); row-gap: 5px; min-width: 760px; font-size: 11.5px; }
+  .g-head { font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; border-left: 1px solid var(--line); padding-left: 4px; }
+  .g-label { grid-column: 1; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; }
+  .g-head.g-label { border-left: 0; padding-left: 0; }
+  .bar { border-radius: 4px; color: #fff; font-size: 10px; font-weight: 600; padding: 1px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .b-p1 { background: var(--accent); } .b-p2 { background: #199e70; } .b-ai { background: var(--ai); } .b-p3 { background: #d95926; } .b-warn { background: var(--muted); }
+  .note { font-size: 12px; color: var(--muted); }
+  .module { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; margin: 10px 0; }
+  .module.ai { border-left-color: var(--ai); } .module.warn { border-left-color: var(--warn); }
+  .m-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .m-id { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; background: var(--chip); border-radius: 4px; padding: 1px 6px; color: var(--ink-2); }
+  .m-when { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .m-body { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; padding: 8px 12px 10px; font-size: 12.5px; }
+  .m-body b { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .m-body ul { margin: 2px 0 6px; }
+  @media (max-width: 640px) { .m-body { grid-template-columns: 1fr; } .m-when { margin-left: 0; } }
+  @media print { .module, .gantt-wrap { break-inside: avoid; } .gantt-wrap { overflow: visible; } .gantt { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="cover">
+  <div class="kicker">Technical design · v1.0 · 24 Oct 2026</div>
+  <h1>TrdoMode backend architecture</h1>
+  <p class="lede">What to build behind the existing React frontend: which services, which external APIs for market data, broker connectivity and news, which AI models to use and where, and the compliance constraints that shape all of it.</p>
+  <div class="meta">
+    <span class="chip">Status: proposal</span>
+    <span class="chip">Scope: backend + integrations</span>
+    <span class="chip">Region: India (Mumbai)</span>
+    <span class="chip">Plan: 26 weeks · Nov 2026 – Apr 2027</span>
+    <span class="chip">Prices verified Oct 2026, change often</span>
+  </div>
+  <ol class="toc">
+    <li><a href="#summary">Recommendation summary</a></li>
+    <li><a href="#arch">Architecture</a></li>
+    <li><a href="#stack">Technology stack</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#apis">External data &amp; broker APIs</a></li>
+    <li><a href="#ai">AI models &amp; where they're used</a></li>
+    <li><a href="#learning">Self-learning AI</a></li>
+    <li><a href="#endpoints">Backend API endpoints</a></li>
+    <li><a href="#data">Data model</a></li>
+    <li><a href="#compliance">Compliance &amp; security</a></li>
+    <li><a href="#cost">Monthly cost estimate</a></li>
+    <li><a href="#roadmap">6-month delivery plan</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</header>
+
+<section id="summary">
+<h2>1. Recommendation summary</h2>
+<div class="grid">
+  <div class="card"><div class="tag rec">Backend</div><h4>Python + FastAPI</h4><p>Matches the quant ecosystem (pandas, NumPy) used for analysis and backtests. Async workers for heavy jobs.</p></div>
+  <div class="card"><div class="tag rec">Database</div><h4>PostgreSQL + TimescaleDB</h4><p>One database for users, orders and journal, with time-series tables for candles. Redis for quotes, cache and pub/sub.</p></div>
+  <div class="card"><div class="tag rec">Market data</div><h4>Licensed vendor for multi-user</h4><p>Broker APIs are fine for one person's own account. A public app needs an exchange-licensed data vendor.</p></div>
+  <div class="card"><div class="tag rec">Broker</div><h4>Paper first; live later</h4><p>Keep paper trading in-house. Add a broker adapter (Kite Connect, Upstox, Angel One, Dhan) only after SEBI algo compliance is in place.</p></div>
+  <div class="card"><div class="tag ai-t">AI</div><h4>Statistics compute, Claude explains, system learns</h4><p>Pattern matching stays testable code. Claude explains computed results. A learning layer remembers each trader's experiences and retrains models weekly from outcomes (section 7).</p></div>
+  <div class="card"><div class="tag rec">Hosting</div><h4>AWS Mumbai (ap-south-1)</h4><p>India-hosted servers are required for retail algo/API order flow, and help with data-protection obligations.</p></div>
+</div>
+<div class="callout warn"><strong>The one constraint that changes the plan</strong>Exchange data is licensed, not owned. A personal broker API key lets you see data for your own use; it does not let you display real-time prices to other users. Before launching to the public, budget for a licensed data vendor and exchange approval for display.</div>
+</section>
+
+<section id="arch">
+<h2>2. Architecture</h2>
+<p>The frontend already reads all market data through one module (<code>src/data/provider.ts</code>) and keeps orders in a local store. The backend replaces both with network calls, without changing UI components.</p>
+<div class="diagram">
+<svg viewBox="0 0 900 470" role="img" aria-label="Backend architecture diagram">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
+  <!-- client -->
+  <rect class="box-accent" x="330" y="10" width="240" height="48" rx="8"/>
+  <text class="label" x="450" y="31" text-anchor="middle">React frontend (existing)</text>
+  <text class="sub" x="450" y="47" text-anchor="middle">HTTPS REST + WebSocket</text>
+  <!-- gateway -->
+  <rect class="box" x="300" y="90" width="300" height="48" rx="8"/>
+  <text class="label" x="450" y="111" text-anchor="middle">API gateway · FastAPI</text>
+  <text class="sub" x="450" y="127" text-anchor="middle">Auth (OIDC) · rate limits · validation · audit log</text>
+  <path class="edge" d="M450 58 V90" marker-end="url(#arr)"/>
+  <!-- services row -->
+  <rect class="box" x="20" y="180" width="160" height="58" rx="8"/>
+  <text class="label" x="100" y="203" text-anchor="middle">Market data</text>
+  <text class="sub" x="100" y="220" text-anchor="middle">candles · quotes · ticks</text>
+  <rect class="box" x="195" y="180" width="160" height="58" rx="8"/>
+  <text class="label" x="275" y="203" text-anchor="middle">Paper trading</text>
+  <text class="sub" x="275" y="220" text-anchor="middle">orders · ledger · charges</text>
+  <rect class="box" x="370" y="180" width="160" height="58" rx="8"/>
+  <text class="label" x="450" y="203" text-anchor="middle">Analysis</text>
+  <text class="sub" x="450" y="220" text-anchor="middle">pattern match · risk</text>
+  <rect class="box" x="545" y="180" width="160" height="58" rx="8"/>
+  <text class="label" x="625" y="203" text-anchor="middle">Backtest workers</text>
+  <text class="sub" x="625" y="220" text-anchor="middle">queued jobs</text>
+  <rect class="box-ai" x="720" y="180" width="160" height="58" rx="8"/>
+  <text class="label" x="800" y="203" text-anchor="middle">News &amp; AI</text>
+  <text class="sub" x="800" y="220" text-anchor="middle">ingest · tag · explain</text>
+  <path class="edge" d="M450 138 V160 H100 V180" marker-end="url(#arr)"/>
+  <path class="edge" d="M450 160 H275 V180" marker-end="url(#arr)"/>
+  <path class="edge" d="M450 138 V180" marker-end="url(#arr)"/>
+  <path class="edge" d="M450 160 H625 V180" marker-end="url(#arr)"/>
+  <path class="edge" d="M450 160 H800 V180" marker-end="url(#arr)"/>
+  <!-- storage -->
+  <rect class="box" x="120" y="290" width="300" height="52" rx="8"/>
+  <text class="label" x="270" y="311" text-anchor="middle">PostgreSQL + TimescaleDB</text>
+  <text class="sub" x="270" y="328" text-anchor="middle">users · orders · journal · candles · news</text>
+  <rect class="box" x="480" y="290" width="300" height="52" rx="8"/>
+  <text class="label" x="630" y="311" text-anchor="middle">Redis</text>
+  <text class="sub" x="630" y="328" text-anchor="middle">latest quotes · job queue · pub/sub · cache</text>
+  <path class="edge" d="M100 238 V265 H270 V290" marker-end="url(#arr)"/>
+  <path class="edge" d="M275 238 V290" marker-end="url(#arr)"/>
+  <path class="edge" d="M450 238 V265 H630 V290" marker-end="url(#arr)"/>
+  <path class="edge" d="M625 238 V290" marker-end="url(#arr)"/>
+  <!-- external -->
+  <rect class="box-ext" x="20" y="395" width="200" height="58" rx="8"/>
+  <text class="label" x="120" y="418" text-anchor="middle">Licensed data vendor</text>
+  <text class="sub" x="120" y="435" text-anchor="middle">NSE/BSE feed · history</text>
+  <rect class="box-ext" x="240" y="395" width="200" height="58" rx="8"/>
+  <text class="label" x="340" y="418" text-anchor="middle">Broker API (phase 3)</text>
+  <text class="sub" x="340" y="435" text-anchor="middle">Kite · Upstox · Angel · Dhan</text>
+  <rect class="box-ext" x="460" y="395" width="200" height="58" rx="8"/>
+  <text class="label" x="560" y="418" text-anchor="middle">News &amp; filings feed</text>
+  <text class="sub" x="560" y="435" text-anchor="middle">licensed news · exchange filings</text>
+  <rect class="box-ext" x="680" y="395" width="200" height="58" rx="8"/>
+  <text class="label" x="780" y="418" text-anchor="middle">Claude API</text>
+  <text class="sub" x="780" y="435" text-anchor="middle">Anthropic · server-side key</text>
+  <path class="edge" d="M60 395 V238" marker-end="url(#arr)"/>
+  <path class="edge" d="M340 395 V378 H465 V274 H315 V238" marker-end="url(#arr)"/>
+  <path class="edge" d="M560 395 V378 H800 V238" marker-end="url(#arr)"/>
+  <path class="edge" d="M780 395 V386 H850 V238" marker-end="url(#arr)"/>
+  <text class="sub" x="10" y="385">dashed = external service</text>
+</svg>
+</div>
+<p><strong>Request flow:</strong> the browser never talks to a vendor, broker or AI provider directly. Every external key stays on the server. Live prices fan out from one vendor connection, through Redis pub/sub, to many browser WebSockets.</p>
+</section>
+
+<section id="stack">
+<h2>3. Technology stack</h2>
+<table>
+  <tr><th>Layer</th><th>Choice</th><th>Why</th></tr>
+  <tr><td>API framework</td><td>Python 3.12, FastAPI, Pydantic v2</td><td>Typed request/response schemas that mirror the frontend's TypeScript types; native async for WebSockets.</td></tr>
+  <tr><td>Numerics</td><td>NumPy, pandas, Polars (optional)</td><td>Port <code>indicators.ts</code>, <code>analysis.ts</code> and <code>backtest.ts</code> directly; vectorised for speed.</td></tr>
+  <tr><td>Jobs</td><td>Celery or Arq + Redis</td><td>Backtests and bulk news tagging run outside the request path; progress via WebSocket.</td></tr>
+  <tr><td>Database</td><td>PostgreSQL 16 + TimescaleDB</td><td>Hypertables and compression for 1-minute candles; relational data in the same database.</td></tr>
+  <tr><td>Cache / pub-sub</td><td>Redis 7</td><td>Latest quote per symbol, rate-limit counters, tick fan-out.</td></tr>
+  <tr><td>Auth</td><td>OIDC provider (Auth0, Cognito or Keycloak)</td><td>MFA, short-lived JWTs; the API only verifies tokens.</td></tr>
+  <tr><td>Secrets</td><td>AWS Secrets Manager</td><td>Vendor, broker and Anthropic keys; rotated, never in code or the frontend bundle.</td></tr>
+  <tr><td>Hosting</td><td>AWS ap-south-1: ECS Fargate, RDS, ElastiCache, S3</td><td>India data residency; static outbound IP via NAT gateway (needed for broker API whitelisting).</td></tr>
+  <tr><td>Observability</td><td>OpenTelemetry → Grafana / CloudWatch, Sentry</td><td>Trace each order and AI call; alert on stale market data.</td></tr>
+</table>
+</section>
+
+<section id="services">
+<h2>4. Services</h2>
+<h3>4.1 Market data service</h3>
+<ul>
+  <li>Ingests end-of-day history and live ticks from the vendor, writes 1-minute bars to TimescaleDB and builds 5m/15m/1h/1d with continuous aggregates.</li>
+  <li>Applies corporate actions (splits, bonuses) to produce adjusted series; keeps raw series too. Dividends are stored as events.</li>
+  <li>Stamps every response with <code>source_kind</code> (<span class="mono">live | delayed | cached | demo</span>) and <code>as_of</code>, which the UI's existing badges already display.</li>
+  <li>Detects staleness (no tick for N seconds in session hours), halts, and missing candles; uses the official NSE holiday calendar instead of the demo one.</li>
+</ul>
+<h3>4.2 Paper trading service</h3>
+<ul>
+  <li>Moves <code>placeOrder</code>, the ledger in <code>portfolio.ts</code> and <code>charges.ts</code> to the server. Orders are idempotent (client order ID) and every state change is written to an append-only events table.</li>
+  <li>With live data, resting limit and stop-loss orders can now fill: a matcher subscribes to ticks and fills when price crosses, with configurable slippage.</li>
+  <li>Charge rates move from browser storage to a versioned, admin-edited table with an effective date and a source note.</li>
+</ul>
+<h3>4.3 Analysis service</h3>
+<ul>
+  <li>Ports the nearest-neighbour historical matcher. The no-look-ahead rules stay: features use data up to the buy date only, and candidate outcome windows must end before it.</li>
+  <li>Precomputes daily features per symbol overnight so a request scans arrays instead of recomputing indicators.</li>
+  <li>Adds a survivorship-safe universe: delisted symbols are kept in history so screens and backtests don't only see winners.</li>
+</ul>
+<h3>4.4 Backtest workers</h3>
+<ul>
+  <li>Same rules as the frontend engine (signal at close, fill at next open), run on the job queue. Results are stored and shareable by ID.</li>
+  <li>Per-user concurrency limits and a timeout per job.</li>
+</ul>
+<h3>4.5 News &amp; AI service</h3>
+<ul>
+  <li>Polls licensed news and exchange filings, de-duplicates, maps items to tickers and to the first tradable session (after-close items go to the next session).</li>
+  <li>Uses Claude to classify category and sentiment and write a short factual summary, then stores the result. The UI reads stored results, never calling the model per page view.</li>
+  <li>Generates on-demand explanations of an analysis or trade review from the computed numbers (section 6).</li>
+</ul>
+</section>
+
+<section id="apis">
+<h2>5. External data &amp; broker APIs</h2>
+<h3>5.1 Market data</h3>
+<table>
+  <tr><th>Option</th><th>What you get</th><th>Cost (Oct 2026)</th><th>Use it for</th></tr>
+  <tr><td><strong>Exchange-authorised vendor</strong> (e.g. TrueData, Global Datafeeds)</td><td>Real-time NSE/BSE feed and history via API; licensing paperwork handled with the vendor</td><td class="num">Quote on request</td><td><span class="rec">Public multi-user app.</span> Ask in writing about display rights and whether exchange approval is needed.</td></tr>
+  <tr><td>Zerodha Kite Connect</td><td>Real-time WebSocket + historical candles (Connect plan)</td><td class="num">₹500 / month per app; Personal plan free but no market data</td><td>Personal/internal use and development</td></tr>
+  <tr><td>Upstox API</td><td>Market data reported free; per-order API fee has varied</td><td class="num">Check official page</td><td>Personal use, prototyping</td></tr>
+  <tr><td>Angel One SmartAPI</td><td>Trading + market data reported free</td><td class="num">Free (reported)</td><td>Personal use, prototyping</td></tr>
+  <tr><td>Dhan HQ API</td><td>Trading API free; data API paid</td><td class="num">≈ ₹499 / month + tax (data)</td><td>Personal use, option chain with Greeks</td></tr>
+</table>
+<div class="callout warn"><strong>Display rights</strong>Developers report that brokers do not allow their real-time feed to be shown in a third-party app to other users. Treat broker data as single-user only. For the public product, contract a licensed vendor and confirm the display licence before launch.</div>
+
+<h3>5.2 Broker execution (later phase)</h3>
+<p>Build one <code>BrokerAdapter</code> interface (<span class="mono">place_order, modify, cancel, positions, holdings, order_updates</span>) with an implementation per broker. Users connect their own broker account with the broker's OAuth login. The paper engine remains the default, and live mode is a separate, clearly labelled switch.</p>
+
+<h3>5.3 News, filings and fundamentals</h3>
+<ul>
+  <li><strong>Exchange filings:</strong> corporate announcements and results from NSE/BSE are the primary source for company events. Obtain them through a licensed feed rather than scraping exchange websites.</li>
+  <li><strong>News:</strong> a commercial news API or wire service licensed for display in apps. Store only headline, link, timestamp and your own summary unless the licence allows full text.</li>
+  <li><strong>Corporate actions &amp; fundamentals:</strong> usually bundled by the data vendor; needed for split-adjusted history and earnings calendars.</li>
+</ul>
+</section>
+
+<section id="ai">
+<h2>6. AI models &amp; where they're used</h2>
+<div class="callout ai"><strong>Design rule</strong>Numbers come from code; language comes from the model. The historical matcher, P&amp;L, charges and risk metrics stay deterministic and testable. Claude only reads those outputs (and source documents) to classify, summarise and explain, with structured output and citations back to the inputs.</div>
+
+<table>
+  <tr><th>Use case</th><th>Model</th><th>How</th></tr>
+  <tr><td>Explain an analysis result ("why these matches, what the stats mean, caveats")</td><td><code>claude-opus-5-5</code></td><td>Send the computed JSON (features, matches, stats, warnings). Prompt forbids new numbers and advice. Stream the answer to the UI.</td></tr>
+  <tr><td>Trade review: compare thesis with outcome; draft lessons</td><td><code>claude-opus-5-5</code></td><td>Input: journal entry, price path stats, charges. The user edits the draft before saving.</td></tr>
+  <tr><td>News tagging: category, sentiment, tickers, 2-sentence summary</td><td><code>claude-opus-5-5</code> by default; evaluate <code>claude-haiku-5-5</code> for volume</td><td>Structured outputs (JSON schema). Run through the <strong>Batch API</strong> (50% cheaper) for backfill; real-time for new items.</td></tr>
+  <tr><td>Filing digest (quarterly results PDF → key figures)</td><td><code>claude-opus-5-5</code></td><td>PDF document input with citations enabled so every figure links to its page.</td></tr>
+  <tr><td>Similar-news search (optional)</td><td>Dedicated embedding model (e.g. Voyage AI)</td><td>Claude has no embeddings endpoint; use pgvector in PostgreSQL to store vectors.</td></tr>
+</table>
+
+<h3>6.1 Model facts (Anthropic first-party pricing, Oct 2026)</h3>
+<table>
+  <tr><th>Model</th><th>Model ID</th><th>Context</th><th>Input / 1M tokens</th><th>Output / 1M tokens</th></tr>
+  <tr><td>Claude Opus 5.5</td><td class="num">claude-opus-5-5</td><td class="num">1M</td><td class="num">$4.00</td><td class="num">$20.00</td></tr>
+  <tr><td>Claude Sonnet 5.5</td><td class="num">claude-sonnet-5-5</td><td class="num">1M</td><td class="num">$2.00</td><td class="num">$10.00</td></tr>
+  <tr><td>Claude Haiku 5.5</td><td class="num">claude-haiku-5-5</td><td class="num">1M</td><td class="num">$0.10</td><td class="num">$0.50</td></tr>
+</table>
+<p>Haiku pricing applies to prompts up to 100K tokens. Prompt caching cuts repeated system-prompt cost to about a tenth, and the Batch API halves the price for non-urgent jobs. Choosing a cheaper model for a given route is a product decision: measure quality on a sample before switching.</p>
+
+<h3>6.2 Integration pattern (Python SDK)</h3>
+<pre><code>import anthropic
+client = anthropic.Anthropic()   # key from env / Secrets Manager, never the browser
+
+resp = client.messages.parse(
+    model="claude-opus-5-5",
+    max_tokens=2000,
+    output_format=NewsTag,                                   # Pydantic schema
+    output_config={"effort": "medium"},
+    system=[{"type": "text", "text": TAGGING_RULES,
+             "cache_control": {"type": "ephemeral"}}],          # cached prefix
+    messages=[{"role": "user", "content": news_item_text}],
+)
+if resp.stop_reason == "refusal":
+    mark_for_manual_review(item)
+else:
+    save(resp.parsed_output)</code></pre>
+
+<h3>6.3 AI guardrails</h3>
+<ul>
+  <li>No buy/sell recommendations. The system prompt and a post-check block advisory language; output is labelled "AI-generated explanation of historical data".</li>
+  <li>Grounding: explanations may only cite values present in the input JSON; a validator compares any numbers in the text to the input.</li>
+  <li>Handle <code>stop_reason: "refusal"</code> and <code>max_tokens</code> explicitly; log model ID, tokens and latency per call.</li>
+  <li>Never send personal data (PAN, account numbers, contact details) to the model. Send symbols and computed metrics only.</li>
+  <li>Keep an evaluation set of 100+ labelled news items and analysis explanations; re-run it before changing model, prompt or effort.</li>
+</ul>
+</section>
+
+<section id="learning">
+<h2>7. Self-learning AI: learning from trader experience</h2>
+<p class="lede">The goal: the system gets better the more people trade with it. It remembers each trader's past decisions and outcomes, learns which historical setups actually led to which results, and spots each trader's recurring mistakes. This section explains exactly what learns, from which data, how often, and with what safeguards.</p>
+
+<div class="callout ai"><strong>What "self-learning" means here, precisely</strong>Claude's own weights are not retrained on your data; Anthropic's API offers memory and retrieval, not customer fine-tuning. Learning happens in three layers you own: (1) an <b>experience memory</b> that Claude reads from, updated instantly; (2) your own <b>machine-learning models</b>, retrained on schedule from outcomes; and (3) a <b>feedback loop</b> that improves prompts and model choices through evaluations. All three are under your control, versioned, and reversible.</div>
+
+<h3>7.1 The learning loop</h3>
+<div class="diagram">
+<svg viewBox="0 0 900 300" role="img" aria-label="Self-learning loop diagram">
+  <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
+  <rect class="box-accent" x="20" y="30" width="150" height="58" rx="8"/><text class="label" x="95" y="54" text-anchor="middle">1. Trader decides</text><text class="sub" x="95" y="71" text-anchor="middle">order · thesis · stop/target</text>
+  <rect class="box" x="200" y="30" width="150" height="58" rx="8"/><text class="label" x="275" y="54" text-anchor="middle">2. Outcome measured</text><text class="sub" x="275" y="71" text-anchor="middle">P&amp;L net of charges · MFE/MAE</text>
+  <rect class="box" x="380" y="30" width="150" height="58" rx="8"/><text class="label" x="455" y="54" text-anchor="middle">3. Experience store</text><text class="sub" x="455" y="71" text-anchor="middle">features + text + outcome</text>
+  <rect class="box" x="560" y="30" width="150" height="58" rx="8"/><text class="label" x="635" y="54" text-anchor="middle">4. Training pipeline</text><text class="sub" x="635" y="71" text-anchor="middle">weekly · walk-forward</text>
+  <rect class="box" x="740" y="30" width="140" height="58" rx="8"/><text class="label" x="810" y="54" text-anchor="middle">5. Model registry</text><text class="sub" x="810" y="71" text-anchor="middle">champion / challenger</text>
+  <rect class="box-ai" x="560" y="200" width="320" height="58" rx="8"/><text class="label" x="720" y="224" text-anchor="middle">6. Serving: matcher · outcome model · coach</text><text class="sub" x="720" y="241" text-anchor="middle">Claude explains using retrieved experiences + model outputs</text>
+  <rect class="box" x="200" y="200" width="300" height="58" rx="8"/><text class="label" x="350" y="224" text-anchor="middle">7. Trader feedback</text><text class="sub" x="350" y="241" text-anchor="middle">ratings · edited lessons · followed / ignored</text>
+  <path class="edge" d="M170 59 H200" marker-end="url(#arr2)"/>
+  <path class="edge" d="M350 59 H380" marker-end="url(#arr2)"/>
+  <path class="edge" d="M530 59 H560" marker-end="url(#arr2)"/>
+  <path class="edge" d="M710 59 H740" marker-end="url(#arr2)"/>
+  <path class="edge" d="M810 88 V200" marker-end="url(#arr2)"/>
+  <path class="edge" d="M560 229 H500" marker-end="url(#arr2)"/>
+  <path class="edge" d="M200 229 H95 V88" marker-end="url(#arr2)"/>
+  <path class="edge" d="M455 88 V140 H640 V200" marker-end="url(#arr2)"/>
+  <text class="sub" x="470" y="135">instant retrieval (no retraining)</text>
+  <path class="edge" d="M350 200 V150 H430 V88" marker-end="url(#arr2)"/>
+  <text class="sub" x="230" y="165">ratings · edits → experiences &amp; evals</text>
+</svg>
+</div>
+
+<h3>7.2 Layer 1: Experience memory (learns instantly)</h3>
+<p>Every closed trade and every reviewed journal entry becomes an <b>experience record</b>. Nothing is retrained; the system simply remembers and retrieves.</p>
+<table>
+  <tr><th>Stored per experience</th><th>Example</th></tr>
+  <tr><td>Setup features at decision time (point-in-time)</td><td>RSI 38, 6% below SMA50, volume 1.8× average, NIFTY 20-day −3%</td></tr>
+  <tr><td>Decision</td><td>Bought 40 RELIANCE at 1,452.60, stop 1,380, target 1,598, delivery</td></tr>
+  <tr><td>Thesis text and context</td><td>Rationale, news seen, AI analysis attached (sample size, median)</td></tr>
+  <tr><td>Outcome</td><td>Net P&amp;L after charges, days held, max favourable/adverse move, stop or target hit</td></tr>
+  <tr><td>Behaviour tags</td><td>Stop moved down, exited before target, traded within 1 hour of a loss</td></tr>
+  <tr><td>Lesson</td><td>Trader's own lesson text (and an AI draft they edited)</td></tr>
+  <tr><td>Embedding</td><td>Vector of thesis + setup description for similarity search (pgvector)</td></tr>
+</table>
+<p><b>How it's used.</b> When the trader opens AI analysis or a trade review, the backend retrieves their 5–10 most similar past experiences (by features and by text similarity) and passes them to Claude with the current numbers. Claude can then say, for example: <i>"You have taken 7 similar post-earnings breakout trades. 5 hit the stop; in 4 of those you had moved the stop lower. Your written lesson in March was to keep the original stop."</i></p>
+<ul>
+  <li>Per-user only by default: a trader's memory is never shown to anyone else.</li>
+  <li>Implementation: <code>experiences</code> table + pgvector, or Claude's memory tool (<code>memory_20250818</code>) backed by per-user storage with access control in your tool handler.</li>
+  <li>Takes effect the moment a trade closes; deleting a trade removes it from memory.</li>
+</ul>
+
+<h3>7.3 Layer 2: Models that retrain from outcomes (learns weekly)</h3>
+<p>These are your own models, trained in Python on your servers. Market history provides most of the training data (millions of rows across the universe); trader experiences add labels about what traders actually did and how it worked out.</p>
+<table>
+  <tr><th>Model</th><th>Learns</th><th>Algorithm</th><th>Training data</th><th>Retrain</th></tr>
+  <tr><td><b>A. Similarity learner</b></td><td>Which features matter for finding truly comparable past setups (replaces today's hand-set weights)</td><td>Metric learning: optimise feature weights so matched outcomes predict real outcomes (CRPS loss)</td><td>All symbols, 10+ years, walk-forward folds</td><td class="num">Weekly</td></tr>
+  <tr><td><b>B. Outcome distribution model</b></td><td>Range of likely 5/20/60-session returns and drawdown for a setup, with uncertainty</td><td>Gradient-boosted trees (LightGBM) with quantile regression; calibrated intervals</td><td>Market history + regime features; trader trades as extra labelled examples</td><td class="num">Weekly</td></tr>
+  <tr><td><b>C. Trader-behaviour coach</b></td><td>Each trader's recurring patterns: early exits, moving stops, revenge trading, oversizing, time-of-day effects</td><td>Rule-based detectors + per-user statistics; a classifier once a user has 30+ closed trades</td><td>That user's own experiences only</td><td class="num">After each trade</td></tr>
+  <tr><td><b>D. News-impact model</b></td><td>Which news categories and sentiment tend to precede abnormal moves, by sector</td><td>Event study (abnormal returns vs benchmark) + gradient boosting on news tags</td><td>Tagged news history + prices</td><td class="num">Monthly</td></tr>
+  <tr><td><b>E. Explanation ranker</b> (optional)</td><td>Which explanation styles traders find useful</td><td>Learned from ratings; selects prompt variant</td><td>Thumbs up/down, edits</td><td class="num">Monthly</td></tr>
+</table>
+
+<div class="callout warn"><strong>Why trader trades alone can't train the main models</strong>A few thousand user trades are too few and too biased (people trade what's popular, in recent regimes). Models A, B and D learn mainly from full market history; user experience personalises (Layer 1, model C) and validates. This prevents the model from learning "what our users happened to do in one bull market".</div>
+
+<h3>7.4 Training pipeline &amp; safeguards against false learning</h3>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>Why</th></tr>
+  <tr><td>Point-in-time feature store</td><td>Features stored with the timestamp they became known; adjusted for splits/bonuses; delisted stocks kept</td><td>Prevents look-ahead and survivorship bias</td></tr>
+  <tr><td>Labels</td><td>Forward returns net of estimated charges and slippage; MFE/MAE; stop/target hits</td><td>Model learns realistic, tradable outcomes</td></tr>
+  <tr><td>Walk-forward training</td><td>Train on past windows, test on the next unseen window; purge and embargo overlapping labels</td><td>Honest out-of-sample performance</td></tr>
+  <tr><td>Baseline comparison</td><td>Every model must beat a simple baseline (unconditional return distribution for that stock)</td><td>Stops shipping models that only look clever</td></tr>
+  <tr><td>Champion / challenger</td><td>New model runs in shadow for 2 weeks; promoted only if better on calibration and accuracy</td><td>No silent regressions</td></tr>
+  <tr><td>Model registry</td><td>MLflow stores each version with data snapshot, metrics, and owner; one-click rollback</td><td>Reproducible and auditable</td></tr>
+  <tr><td>Drift monitoring</td><td>Alerts when live feature distributions or calibration move outside bounds</td><td>Market regimes change</td></tr>
+  <tr><td>Feedback-loop guard</td><td>Track trades taken after viewing a model output separately; exclude or down-weight them in training</td><td>Model must not learn from its own influence</td></tr>
+</table>
+
+<h3>7.5 Layer 3: Feedback loop for Claude (learns from ratings)</h3>
+<ul>
+  <li>Every explanation has 👍 / 👎 and an optional reason; edits to AI-drafted lessons are saved as corrections.</li>
+  <li>Low-rated and corrected cases go into the evaluation set (section 6.3), reviewed weekly by a person.</li>
+  <li>Prompt changes, new retrieval rules, or a different Claude model are released only when they score better on that eval set. This is how Claude's behaviour "learns" without weight changes.</li>
+</ul>
+
+<h3>7.6 What the trader sees</h3>
+<table>
+  <tr><th>Screen</th><th>New AI output</th><th>Wording rule</th></tr>
+  <tr><td>AI Historical Analysis</td><td>Learned-similarity matches; outcome range from model B (e.g. "20-session range −6% to +9%, 80% interval"); your similar past trades</td><td>"Historical estimate", always with interval and sample size</td></tr>
+  <tr><td>Order ticket</td><td>Coach note: "Your last 4 trades placed within 30 min of a loss lost on average ₹2,100."</td><td>About the trader's own history, not a recommendation</td></tr>
+  <tr><td>Trade review</td><td>Thesis vs outcome with matching past lessons; AI-drafted lesson to edit</td><td>Trader approves before saving</td></tr>
+  <tr><td>Weekly insights (new page)</td><td>Strengths, repeated mistakes, charges paid, how behaviour changed vs last month</td><td>Descriptive statistics + Claude summary</td></tr>
+</table>
+
+<h3>7.7 Privacy, consent &amp; regulation</h3>
+<ul>
+  <li><b>Opt-in pooling:</b> a trader's experiences train shared models only with explicit consent; otherwise they're used for that trader's memory and coach only. Pooled data is pseudonymised.</li>
+  <li><b>Right to delete:</b> deleting an account removes experiences immediately and excludes them from the next retrain (DPDP Act).</li>
+  <li><b>No automatic trading</b> from model outputs. Every order needs the trader's own confirmation.</li>
+  <li><b>Advice boundary:</b> personalised predictions about specific stocks can be treated as investment advice or research by SEBI. Keep outputs descriptive (ranges, history, the trader's own behaviour) and get the legal opinion from track P0 before showing model B in production.</li>
+  <li>Never send identifiers (name, PAN, broker IDs) to Claude; experiences are sent as features, prices and the trader's own text.</li>
+</ul>
+
+<h3>7.8 Technology for the learning system</h3>
+<table>
+  <tr><th>Need</th><th>Choice</th></tr>
+  <tr><td>Training</td><td>Python, LightGBM, scikit-learn, NumPy/pandas (CPU is enough; no GPU needed)</td></tr>
+  <tr><td>Orchestration</td><td>Prefect or Airflow (nightly features, weekly training, monthly review)</td></tr>
+  <tr><td>Feature store</td><td>TimescaleDB tables with <code>known_at</code> timestamps (no separate product needed at this scale)</td></tr>
+  <tr><td>Model registry &amp; experiments</td><td>MLflow on S3 + PostgreSQL</td></tr>
+  <tr><td>Similarity search</td><td>pgvector; embeddings from a dedicated embedding model (e.g. Voyage AI)</td></tr>
+  <tr><td>Language</td><td>Claude Opus 5.5 for explanations, coaching summaries and lesson drafts; memory tool or retrieval for experiences</td></tr>
+  <tr><td>Monitoring</td><td>Evidently or custom drift reports; calibration dashboards in Grafana</td></tr>
+</table>
+
+<h3>7.9 How we judge whether it's actually learning</h3>
+<table>
+  <tr><th>Metric</th><th>Target before release</th></tr>
+  <tr><td>Interval calibration (model B): share of real outcomes inside the stated 80% interval</td><td class="num">75–85% out-of-sample</td></tr>
+  <tr><td>Accuracy vs baseline (CRPS improvement)</td><td class="num">≥ 5% better than unconditional baseline</td></tr>
+  <tr><td>Similarity learner: outcome-prediction error of matches vs hand-set weights</td><td class="num">Lower on 3 of 4 walk-forward folds</td></tr>
+  <tr><td>Coach insights rated useful</td><td class="num">≥ 70% 👍</td></tr>
+  <tr><td>Explanations: ungrounded numbers / advisory sentences</td><td class="num">0 on eval set</td></tr>
+</table>
+</section>
+
+
+<section id="endpoints">
+<h2>8. Backend API endpoints</h2>
+<p>All under <code>/api/v1</code>, JSON, authenticated with a bearer token. Shapes mirror <code>src/types/index.ts</code>.</p>
+<table>
+  <tr><th>Method &amp; path</th><th>Purpose</th></tr>
+  <tr><td class="num">GET /instruments?q=</td><td>Search stocks and indices</td></tr>
+  <tr><td class="num">GET /quotes?symbols=</td><td>Latest quote, status, 52-week range, <code>source_kind</code>, <code>as_of</code></td></tr>
+  <tr><td class="num">GET /candles/{symbol}?tf=&amp;interval=</td><td>OHLCV with indicator warm-up bars</td></tr>
+  <tr><td class="num">WS /ws/stream</td><td>Subscribe to ticks, order updates, job progress</td></tr>
+  <tr><td class="num">POST /orders</td><td>Place a paper order (idempotency key required)</td></tr>
+  <tr><td class="num">DELETE /orders/{id}</td><td>Cancel a resting order</td></tr>
+  <tr><td class="num">GET /portfolio · /portfolio/history</td><td>Holdings, cash, realised/unrealised P&amp;L, equity curve</td></tr>
+  <tr><td class="num">GET · PATCH /journal/{id}</td><td>Read a trade review; update rationale and lessons</td></tr>
+  <tr><td class="num">POST /charges/estimate</td><td>Itemised charges for a proposed trade or multi-leg calculation</td></tr>
+  <tr><td class="num">POST /analysis/historical</td><td>Run the pattern matcher; returns matches and stats</td></tr>
+  <tr><td class="num">POST /analysis/{id}/explain</td><td>Streamed AI explanation of a stored result</td></tr>
+  <tr><td class="num">GET /news?symbol=&amp;category=&amp;from=&amp;to=</td><td>Tagged news with measured price moves</td></tr>
+  <tr><td class="num">GET /experiences/similar?analysis_id=</td><td>Trader's most similar past trades and lessons</td></tr>
+  <tr><td class="num">GET /insights/me</td><td>Behaviour coach: recurring patterns, weekly summary</td></tr>
+  <tr><td class="num">POST /feedback</td><td>Rating or correction on an AI output</td></tr>
+  <tr><td class="num">GET /models · POST /models/{id}/promote</td><td>Admin: model registry, champion/challenger promotion, rollback</td></tr>
+  <tr><td class="num">POST /backtests · GET /backtests/{id}</td><td>Queue a backtest; poll or stream results</td></tr>
+  <tr><td class="num">GET /risk</td><td>Concentration, beta, correlation, stop exposure, scenarios</td></tr>
+  <tr><td class="num">GET · PUT /settings/charges, /settings/risk</td><td>User risk thresholds; admin-managed charge schedules</td></tr>
+</table>
+</section>
+
+<section id="data">
+<h2>9. Data model (core tables)</h2>
+<table>
+  <tr><th>Table</th><th>Key columns</th></tr>
+  <tr><td><code>instruments</code></td><td>symbol, exchange, isin, name, sector, status, lot/tick size, listed/delisted dates</td></tr>
+  <tr><td><code>candles_1m</code> (hypertable)</td><td>symbol, ts (IST-aware), open, high, low, close, volume, adjusted flag</td></tr>
+  <tr><td><code>corporate_actions</code></td><td>symbol, ex_date, type, ratio/amount, source</td></tr>
+  <tr><td><code>users</code>, <code>accounts</code></td><td>auth subject, mode (paper/live), starting cash, risk thresholds</td></tr>
+  <tr><td><code>orders</code>, <code>order_events</code></td><td>client_order_id, side, type, product, qty, prices, status, charges JSON; append-only events</td></tr>
+  <tr><td><code>journal_entries</code></td><td>order_id, rationale, lessons, analysis_snapshot JSON, news_ids</td></tr>
+  <tr><td><code>charge_schedules</code></td><td>broker profile, segment, rates JSON, effective_from, source note, reviewed_by</td></tr>
+  <tr><td><code>news_items</code></td><td>source, url, published_at, session_date, tickers[], category, sentiment, summary, model_id, embedding (optional)</td></tr>
+  <tr><td><code>analysis_runs</code>, <code>backtest_runs</code></td><td>params JSON, result JSON, data version, created_at</td></tr>
+  <tr><td><code>experiences</code></td><td>user_id, order_ids, setup features JSON (point-in-time), outcome metrics, behaviour tags, lesson, embedding, pooling_consent</td></tr>
+  <tr><td><code>features_daily</code></td><td>symbol, date, known_at, feature vector, regime tags (point-in-time feature store)</td></tr>
+  <tr><td><code>model_versions</code></td><td>name, version, data snapshot, metrics, status (shadow/champion/retired), promoted_by</td></tr>
+  <tr><td><code>ai_feedback</code></td><td>output_id, user_id, rating, reason, corrected_text</td></tr>
+  <tr><td><code>ai_calls</code></td><td>purpose, model, input/output tokens, latency, stop_reason, cost</td></tr>
+</table>
+</section>
+
+<section id="compliance">
+<h2>10. Compliance &amp; security</h2>
+<h3>9.1 Regulatory</h3>
+<ul>
+  <li><strong>SEBI retail algo/API framework</strong> (mandatory for brokers from 1 April 2026, per broker and industry summaries): API orders must come from registered apps with whitelisted static IPs, unique API keys, OAuth/2FA login, sessions that expire daily, and algo identification above an order-rate threshold. Live-trading servers must be hosted in India. Confirm the details against the SEBI/NSE circulars and your broker's documentation.</li>
+  <li><strong>Exchange data licensing:</strong> displaying real-time or delayed exchange data to users needs a vendor agreement and, depending on use, exchange approval (section 5).</li>
+  <li><strong>Investment advice:</strong> recommending specific trades can fall under SEBI's Investment Adviser or Research Analyst regulations. Keep the product educational and descriptive (as the UI already does) unless you obtain the registration. Get legal review before launch.</li>
+  <li><strong>Personal data:</strong> India's Digital Personal Data Protection Act applies to user accounts and trading records: consent, purpose limitation, deletion requests, breach reporting.</li>
+</ul>
+<h3>9.2 Security</h3>
+<ul>
+  <li>All third-party keys in Secrets Manager; broker access tokens encrypted at rest per user and expired daily.</li>
+  <li>Rate limits per user and per endpoint; separate stricter limits for AI and backtest endpoints.</li>
+  <li>Live order placement requires a fresh confirmation, a kill-switch per account, and daily loss/position limits enforced server-side.</li>
+  <li>Audit log for orders, settings changes and admin actions; immutable order events.</li>
+</ul>
+</section>
+
+<section id="cost">
+<h2>11. Monthly cost estimate (rough, for planning)</h2>
+<table>
+  <tr><th>Item</th><th>Assumption</th><th>Estimate</th></tr>
+  <tr><td>AWS (Fargate, RDS Postgres, ElastiCache, NAT, S3)</td><td>Small production, single region</td><td class="num">$250–600</td></tr>
+  <tr><td>Market data vendor</td><td>Real-time NSE equity, display licence</td><td class="num">Vendor quote (largest unknown)</td></tr>
+  <tr><td>Kite Connect (dev / internal)</td><td>One app</td><td class="num">₹500</td></tr>
+  <tr><td>Claude: news tagging</td><td>2,000 items/day × ~1,000 input + 200 output tokens on Opus 5.5 ≈ $0.008/item (≈ $0.0002 on Haiku 5.5)</td><td class="num">≈ $480 (≈ $12 on Haiku)</td></tr>
+  <tr><td>Claude: explanations</td><td>3,000/month × ~6,000 input + 800 output on Opus 5.5 ≈ $0.04 each</td><td class="num">≈ $120</td></tr>
+  <tr><td>Auth, monitoring, error tracking</td><td>Starter tiers</td><td class="num">$0–150</td></tr>
+</table>
+<p>AI estimates exclude prompt-caching and Batch API discounts, which can reduce them substantially. Verify vendor and broker prices before committing: several changed during 2025–2026.</p>
+</section>
+
+<section id="roadmap">
+<h2>12. Six-month delivery plan</h2>
+<p>26 weeks, from Monday 2 Nov 2026 to Friday 30 Apr 2027, in three phases of about two months each. The plan has 16 modules. Each has a fixed week range, its tasks, what it delivers, and the check that says it's done. Dates assume the team below starts on day one; procurement items (data vendor, legal review) start in week 1 because they have the longest lead times.</p>
+
+<div class="grid">
+  <div class="card"><div class="tag rec">Phase 1 · Months 1–2</div><h4>Foundation</h4><p>Weeks 1–8 · 2 Nov – 27 Dec 2026. Infra, auth, historical data, server-side paper trading, frontend on the API.</p></div>
+  <div class="card"><div class="tag ai-t">Phase 2 · Months 3–4</div><h4>Live data, analysis &amp; AI</h4><p>Weeks 9–17 · 28 Dec 2026 – 28 Feb 2027. Live ticks, analysis and backtests on the server, news tagging, AI explanations.</p></div>
+  <div class="card"><div class="tag warn-t">Phase 3 · Months 5–6</div><h4>Broker, compliance &amp; launch</h4><p>Weeks 18–26 · 1 Mar – 30 Apr 2027. Broker connection, SEBI controls, security, beta and go-live.</p></div>
+</div>
+
+<h3>12.1 Timeline</h3>
+<div class="gantt-wrap">
+<div class="gantt">
+  <div class="g-head g-label">Module</div>
+  <div class="g-head" style="grid-column: 2 / span 4">Nov</div>
+  <div class="g-head" style="grid-column: 6 / span 4">Dec</div>
+  <div class="g-head" style="grid-column: 10 / span 5">Jan</div>
+  <div class="g-head" style="grid-column: 15 / span 4">Feb</div>
+  <div class="g-head" style="grid-column: 19 / span 5">Mar</div>
+  <div class="g-head" style="grid-column: 24 / span 4">Apr</div>
+
+  <div class="g-label">P0 Vendor &amp; legal track</div><div class="bar b-warn" style="grid-column: 2 / 16">contracts · display licence · legal review</div>
+  <div class="g-label">M1 Infrastructure</div><div class="bar b-p1" style="grid-column: 2 / 4">W1–2</div>
+  <div class="g-label">M2 Auth &amp; accounts</div><div class="bar b-p1" style="grid-column: 3 / 5">W2–3</div>
+  <div class="g-label">M3 Instruments &amp; history</div><div class="bar b-p1" style="grid-column: 4 / 8">W3–6</div>
+  <div class="g-label">M4 Paper trading engine</div><div class="bar b-p1" style="grid-column: 5 / 9">W4–7</div>
+  <div class="g-label">M5 Frontend integration</div><div class="bar b-p1" style="grid-column: 7 / 10">W6–8</div>
+  <div class="g-label">M6 Live market data</div><div class="bar b-p2" style="grid-column: 10 / 14">W9–12</div>
+  <div class="g-label">M7 Analysis &amp; risk</div><div class="bar b-p2" style="grid-column: 10 / 13">W9–11</div>
+  <div class="g-label">M8 Backtest workers</div><div class="bar b-p2" style="grid-column: 12 / 15">W11–13</div>
+  <div class="g-label">M9 News &amp; AI tagging</div><div class="bar b-ai" style="grid-column: 13 / 17">W12–15</div>
+  <div class="g-label">M10 AI explanations</div><div class="bar b-ai" style="grid-column: 15 / 19">W14–17</div>
+  <div class="g-label">M16 Learning engine</div><div class="bar b-ai" style="grid-column: 15 / 26">W14–24 · memory → models → coach</div>
+  <div class="g-label">M11 Broker adapter</div><div class="bar b-p3" style="grid-column: 19 / 23">W18–21</div>
+  <div class="g-label">M12 Compliance controls</div><div class="bar b-p3" style="grid-column: 19 / 24">W18–22</div>
+  <div class="g-label">M13 Security &amp; performance</div><div class="bar b-p3" style="grid-column: 22 / 26">W21–24</div>
+  <div class="g-label">M14 Reports &amp; operations</div><div class="bar b-p3" style="grid-column: 23 / 26">W22–24</div>
+  <div class="g-label">M15 Beta &amp; launch</div><div class="bar b-p3" style="grid-column: 25 / 28">W24–26</div>
+</div>
+</div>
+<p class="note">Each column is one week. Bars that overlap run in parallel with different people.</p>
+
+<h3>12.2 Milestones</h3>
+<table>
+  <tr><th>#</th><th>Milestone</th><th>Week · date</th><th>What it proves</th></tr>
+  <tr><td class="num">M-A</td><td>Infra and auth live in staging</td><td class="num">W3 · 20 Nov 2026</td><td>Team can deploy daily; users can sign in.</td></tr>
+  <tr><td class="num">M-B</td><td><strong>Phase 1 demo</strong>: real EOD data, server-side paper trading</td><td class="num">W8 · 24 Dec 2026</td><td>The current demo runs on the backend with real history and persistent accounts.</td></tr>
+  <tr><td class="num">M-C</td><td>Live prices streaming in staging</td><td class="num">W12 · 22 Jan 2027</td><td>Vendor feed, WebSocket fan-out and staleness alerts work in market hours.</td></tr>
+  <tr><td class="num">M-D</td><td><strong>Phase 2 internal beta</strong>: live data + AI</td><td class="num">W17 · 26 Feb 2027</td><td>Analysis, backtests, tagged news and AI explanations meet their eval targets.</td></tr>
+  <tr><td class="num">M-E</td><td>Broker paper-to-live path approved</td><td class="num">W22 · 2 Apr 2027</td><td>Broker sign-off on the API integration and SEBI compliance items.</td></tr>
+  <tr><td class="num">M-F</td><td><strong>Public launch</strong></td><td class="num">W26 · 30 Apr 2027</td><td>Security tests passed, closed beta complete, runbooks and on-call in place.</td></tr>
+</table>
+
+<h3>12.3 Phase 1: Foundation (weeks 1–8)</h3>
+
+<div class="module">
+  <div class="m-head"><span class="m-id">M1</span><strong>Infrastructure &amp; DevOps</strong><span class="m-when">W1–2 · DevOps + 1 backend</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>Monorepo layout (<code>frontend/</code>, <code>backend/</code>, <code>infra/</code>), branch rules, code review.</li>
+      <li>Terraform for AWS ap-south-1: VPC, ECS Fargate, RDS PostgreSQL + TimescaleDB, ElastiCache Redis, S3, NAT gateway with a static outbound IP.</li>
+      <li>CI/CD: lint, type check, tests, container build, deploy to <em>dev</em> and <em>staging</em>.</li>
+      <li>Secrets Manager, CloudWatch logs, OpenTelemetry tracing, Sentry.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>Two working environments, one-command deploy.</li><li>Infra-as-code reviewed and versioned.</li></ul>
+    <b>Done when</b><ul><li>A merge to main reaches staging in under 15 minutes.</li><li>No secrets in the repo (scanner in CI).</li></ul></div>
+  </div>
+</div>
+
+<div class="module">
+  <div class="m-head"><span class="m-id">M2</span><strong>Auth &amp; accounts</strong><span class="m-when">W2–3 · 1 backend + 1 frontend</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>OIDC provider setup (sign-up, login, MFA, password reset).</li>
+      <li>JWT verification middleware in FastAPI; roles: user, admin.</li>
+      <li><code>users</code> and <code>accounts</code> tables (paper mode, starting cash, risk thresholds).</li>
+      <li>Consent capture and privacy notice (DPDP Act groundwork).</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>Login in the frontend; <code>/me</code> endpoint.</li></ul>
+    <b>Done when</b><ul><li>Unauthenticated calls return 401; admin routes return 403 for users.</li></ul></div>
+  </div>
+</div>
+
+<div class="module">
+  <div class="m-head"><span class="m-id">M3</span><strong>Instruments &amp; historical data</strong><span class="m-when">W3–6 · 1 backend (data)</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>Instrument master (NSE/BSE symbols, ISIN, tick and lot size, listing status, sector).</li>
+      <li>EOD and 1-minute history ingest (Kite Connect for development; swappable source adapter).</li>
+      <li>TimescaleDB hypertable + continuous aggregates for 5m, 15m, 1h, 1d.</li>
+      <li>Corporate actions table; split/bonus-adjusted series; official NSE holiday calendar.</li>
+      <li>Endpoints: <code>/instruments</code>, <code>/quotes</code>, <code>/candles</code> with <code>source_kind</code> and <code>as_of</code>.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>5 years of daily history and recent intraday for the launch universe.</li></ul>
+    <b>Done when</b><ul><li>Candle request for 1 year of daily bars returns in &lt; 200 ms (p95).</li><li>Spot checks match the source for 20 random symbol-days.</li></ul></div>
+  </div>
+</div>
+
+<div class="module">
+  <div class="m-head"><span class="m-id">M4</span><strong>Paper trading engine</strong><span class="m-when">W4–7 · 1 backend (core)</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>Port <code>charges.ts</code> and <code>portfolio.ts</code> to Python; versioned <code>charge_schedules</code> table with effective dates.</li>
+      <li><code>orders</code> + append-only <code>order_events</code>; idempotency keys; cash and holdings checks.</li>
+      <li>Endpoints: <code>POST/DELETE /orders</code>, <code>/portfolio</code>, <code>/portfolio/history</code>, <code>/charges/estimate</code>, <code>/journal</code>.</li>
+      <li>Parity test suite: same inputs through the TypeScript and Python code must give identical charges and P&amp;L.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>Server-side ledger with average cost, partial exits and charge allocation.</li></ul>
+    <b>Done when</b><ul><li>Parity tests pass to the paisa on 500 generated trade sequences.</li><li>Retried requests never create duplicate orders.</li></ul></div>
+  </div>
+</div>
+
+<div class="module">
+  <div class="m-head"><span class="m-id">M5</span><strong>Frontend integration</strong><span class="m-when">W6–8 · 1 frontend</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>Replace <code>src/data/provider.ts</code> with an API client (TanStack Query for caching and loading states).</li>
+      <li>Move orders, journal, charge settings and risk thresholds from localStorage to the API; keep theme and layout local.</li>
+      <li>Login screens, error states for network failures, session expiry.</li>
+      <li>End-to-end tests updated to run against staging.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>The existing UI working entirely on backend data.</li></ul>
+    <b>Done when</b><ul><li>All 18 existing flow checks pass against staging.</li><li>Demo-data badges switch to the real source label.</li></ul></div>
+  </div>
+</div>
+
+<h3>12.4 Phase 2: Live data, analysis &amp; AI (weeks 9–17)</h3>
+
+<div class="module">
+  <div class="m-head"><span class="m-id">M6</span><strong>Live market data</strong><span class="m-when">W9–12 · 1 backend (data)</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>Licensed vendor adapter (contract from track P0); reconnect and gap-fill logic.</li>
+      <li>Tick → 1-minute bar builder; latest quote in Redis; pub/sub fan-out.</li>
+      <li><code>WS /ws/stream</code> with per-user subscriptions and back-pressure.</li>
+      <li>Staleness, halt and circuit-limit detection; alerts in market hours.</li>
+      <li>Matcher that fills resting limit and stop-loss paper orders when price crosses.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>Live prices in the UI with correct <em>live / delayed</em> labels.</li></ul>
+    <b>Done when</b><ul><li>Tick-to-browser latency &lt; 500 ms (p95) for 1,000 connected clients.</li><li>Feed drop recovers automatically within 30 s.</li></ul></div>
+  </div>
+</div>
+
+<div class="module">
+  <div class="m-head"><span class="m-id">M7</span><strong>Analysis &amp; risk services</strong><span class="m-when">W9–11 · 1 backend (quant)</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>Port <code>analysis.ts</code> (historical matcher) and <code>risk.ts</code> to NumPy.</li>
+      <li>Nightly job precomputes features per symbol; survivorship-safe universe incl. delisted stocks.</li>
+      <li>Endpoints: <code>POST /analysis/historical</code>, <code>GET /risk</code>; store runs in <code>analysis_runs</code>.</li>
+      <li>Look-ahead tests: a match's outcome window must never extend past the buy date.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>Analysis and risk on real data, reproducible by run ID.</li></ul>
+    <b>Done when</b><ul><li>Analysis returns in &lt; 1.5 s for a 5-year lookback.</li><li>Look-ahead and parity tests pass.</li></ul></div>
+  </div>
+</div>
+
+<div class="module">
+  <div class="m-head"><span class="m-id">M8</span><strong>Backtest workers</strong><span class="m-when">W11–13 · 1 backend (quant)</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>Port <code>backtest.ts</code>; job queue (Celery/Arq) with per-user concurrency and timeouts.</li>
+      <li>Progress over WebSocket; results stored and shareable.</li>
+      <li>Charge schedule and slippage applied from server settings.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li><code>POST /backtests</code>, <code>GET /backtests/{id}</code>.</li></ul>
+    <b>Done when</b><ul><li>A 5-stock, 5-year backtest finishes in &lt; 20 s.</li><li>Results match the frontend engine on the same data.</li></ul></div>
+  </div>
+</div>
+
+<div class="module ai">
+  <div class="m-head"><span class="m-id">M9</span><strong>News ingestion &amp; AI tagging</strong><span class="m-when">W12–15 · 1 backend + AI engineer</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>Licensed news and exchange-filings feeds; de-duplication; ticker mapping; first tradable session.</li>
+      <li>Claude tagging with structured outputs: category, sentiment, tickers, short summary. Batch API for backfill.</li>
+      <li>Labelled evaluation set (200 items); compare Opus 5.5 with Haiku 5.5 on it.</li>
+      <li>Measured price move per item; <code>GET /news</code> with filters.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>Tagged news feed and timeline on real data.</li><li>Model choice decided from eval results.</li></ul>
+    <b>Done when</b><ul><li>Category accuracy ≥ 90% and sentiment ≥ 85% on the eval set.</li><li>New items appear within 2 minutes of publication.</li></ul></div>
+  </div>
+</div>
+
+<div class="module ai">
+  <div class="m-head"><span class="m-id">M10</span><strong>AI explanations &amp; trade review</strong><span class="m-when">W14–17 · AI engineer + 1 frontend</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li><code>POST /analysis/{id}/explain</code> and trade-review drafts, streamed to the UI.</li>
+      <li>Grounding validator: every number in the text must exist in the input JSON.</li>
+      <li>Guardrails: no buy/sell advice, refusal handling, "AI-generated" labelling; no personal data sent.</li>
+      <li>Prompt caching; per-call cost and latency logged in <code>ai_calls</code>; monthly budget alerts.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>"Explain this" on analysis results and journal entries.</li></ul>
+    <b>Done when</b><ul><li>0 ungrounded numbers and 0 advisory statements on 100 reviewed explanations.</li><li>AI spend within the monthly budget.</li></ul></div>
+  </div>
+</div>
+
+<div class="module ai">
+  <div class="m-head"><span class="m-id">M16</span><strong>Self-learning engine (section 7)</strong><span class="m-when">W14–24 · ML engineer + AI engineer</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>W14–16: experience records written when trades close (data has been collected since M4); pgvector retrieval; Claude uses similar past trades in reviews.</li>
+      <li>W15–18: point-in-time feature store, net-of-charges labels, walk-forward training pipeline, MLflow registry.</li>
+      <li>W17–21: similarity learner (model A) and outcome distribution model (B) in shadow mode; calibration dashboards.</li>
+      <li>W19–22: behaviour coach (model C) and weekly insights page; feedback buttons on all AI outputs.</li>
+      <li>W22–24: champion/challenger promotion, drift alerts, consent and deletion handling; legal review of model B wording.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>Experience memory live for all users.</li><li>Models A and C in production; model B behind a flag until legal sign-off.</li></ul>
+    <b>Done when</b><ul><li>Section 7.9 targets met out-of-sample.</li><li>Deleting a user removes their data from memory and the next retrain.</li></ul></div>
+  </div>
+</div>
+
+<h3>12.5 Phase 3: Broker, compliance &amp; launch (weeks 18–26)</h3>
+
+<div class="module">
+  <div class="m-head"><span class="m-id">M11</span><strong>Broker adapter</strong><span class="m-when">W18–21 · 1 backend (core)</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li><code>BrokerAdapter</code> interface; first implementation for one broker (Kite Connect suggested).</li>
+      <li>Broker OAuth login per user; encrypted access tokens that expire daily.</li>
+      <li>Order placement from the whitelisted static IP; order-update webhooks/stream; reconciliation job.</li>
+      <li>Clear live-mode switch in the UI with separate confirmation.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>Live orders for opted-in users through one broker.</li></ul>
+    <b>Done when</b><ul><li>Broker's test/sandbox checks pass; positions reconcile with the broker daily.</li></ul></div>
+  </div>
+</div>
+
+<div class="module warn">
+  <div class="m-head"><span class="m-id">M12</span><strong>Compliance &amp; risk controls</strong><span class="m-when">W18–22 · backend + compliance advisor</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>SEBI retail algo/API items with the broker: registered app, static IP, unique keys, 2FA, daily session expiry, order-rate limits, algo identification if required.</li>
+      <li>Server-side kill-switch, daily loss and position limits per account.</li>
+      <li>Legal review of AI explanations and wording (advice vs education); data display licence in place.</li>
+      <li>DPDP: data export and deletion requests, retention policy, breach procedure.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>Signed compliance checklist; documented controls.</li></ul>
+    <b>Done when</b><ul><li>Broker and legal sign-off received (milestone M-E).</li></ul></div>
+  </div>
+</div>
+
+<div class="module">
+  <div class="m-head"><span class="m-id">M13</span><strong>Security &amp; performance</strong><span class="m-when">W21–24 · DevOps + QA + external tester</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>Third-party penetration test; fix all high/critical findings.</li>
+      <li>Load test at market open (peak ticks and logins); autoscaling rules.</li>
+      <li>Backups, point-in-time restore drill, disaster-recovery runbook.</li>
+      <li>Per-endpoint rate limits; WAF rules.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>Pen-test report with fixes; load-test report.</li></ul>
+    <b>Done when</b><ul><li>No open high/critical findings; restore drill under 1 hour.</li></ul></div>
+  </div>
+</div>
+
+<div class="module">
+  <div class="m-head"><span class="m-id">M14</span><strong>Reports &amp; operations</strong><span class="m-when">W22–24 · 1 backend + 1 frontend</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>Server-side reports and CSV export; monthly P&amp;L and charges statements (labelled as non-tax documents).</li>
+      <li>Admin console: charge schedules, instrument status, user support, feature flags.</li>
+      <li>On-call rota, alert runbooks, status page.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>Operable product with admin tooling.</li></ul>
+    <b>Done when</b><ul><li>Support can resolve the top 10 expected issues without engineering.</li></ul></div>
+  </div>
+</div>
+
+<div class="module">
+  <div class="m-head"><span class="m-id">M15</span><strong>Beta &amp; launch</strong><span class="m-when">W24–26 · whole team</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>Closed beta with 50–100 users (paper mode first, live for a small opted-in group).</li>
+      <li>Triage and fix; tune AI prompts from feedback; final cost review.</li>
+      <li>Launch checklist, go-live during a weekend, hypercare for the first two weeks.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>Public launch (milestone M-F).</li></ul>
+    <b>Done when</b><ul><li>No P1 bugs open for 5 consecutive trading days before launch.</li></ul></div>
+  </div>
+</div>
+
+<div class="module warn">
+  <div class="m-head"><span class="m-id">P0</span><strong>Parallel track: vendor, licences &amp; legal</strong><span class="m-when">W1–14 · founder/PM + legal</span></div>
+  <div class="m-body">
+    <div><b>Tasks</b><ul>
+      <li>W1–4: request written quotes from 2–3 licensed data vendors; confirm display rights and exchange approval needs.</li>
+      <li>W4–10: sign the data contract so live data is ready by week 9–12.</li>
+      <li>W6–14: news/filings licence; legal opinion on SEBI adviser/research-analyst boundaries.</li>
+    </ul></div>
+    <div><b>Delivers</b><ul><li>Signed data and news contracts; written legal guidance.</li></ul>
+    <b>Done when</b><ul><li>Contracts signed before M6 starts; otherwise M6 moves and launch slips.</li></ul></div>
+  </div>
+</div>
+
+<h3>12.6 Team</h3>
+<table>
+  <tr><th>Role</th><th>Count</th><th>Main modules</th></tr>
+  <tr><td>Backend engineer (core: orders, ledger, broker)</td><td class="num">1</td><td>M2, M4, M11, M12</td></tr>
+  <tr><td>Backend engineer (data &amp; quant)</td><td class="num">1</td><td>M3, M6, M7, M8</td></tr>
+  <tr><td>AI / backend engineer</td><td class="num">1 (from W10)</td><td>M9, M10</td></tr>
+  <tr><td>ML engineer</td><td class="num">1 (from W12)</td><td>M16</td></tr>
+  <tr><td>Frontend engineer</td><td class="num">1</td><td>M2, M5, M10, M14</td></tr>
+  <tr><td>DevOps engineer</td><td class="num">0.5</td><td>M1, M13</td></tr>
+  <tr><td>QA engineer</td><td class="num">1 (from W6)</td><td>Parity, E2E, load tests</td></tr>
+  <tr><td>Product manager / founder</td><td class="num">1</td><td>P0, beta, priorities</td></tr>
+  <tr><td>Legal / compliance advisor</td><td class="num">part-time</td><td>P0, M12</td></tr>
+</table>
+
+<h3>12.7 Risks to the timeline</h3>
+<table>
+  <tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr>
+  <tr><td>Data vendor contract or display licence takes longer than 10 weeks</td><td>Live data (M6) and launch slip</td><td>Start P0 in week 1; build M6 against the vendor's trial feed; launch with delayed data if needed.</td></tr>
+  <tr><td>Broker or SEBI requirements change, or broker sign-off is slow</td><td>Live trading (M11–M12) slips</td><td>Launch in paper mode on schedule; ship live trading as a follow-up release.</td></tr>
+  <tr><td>Python port differs from frontend calculations</td><td>Wrong P&amp;L or charges shown</td><td>Parity test suite in M4, M7, M8 before any UI switch.</td></tr>
+  <tr><td>Learned models don't beat the baseline</td><td>Model B delayed</td><td>Ship experience memory and coach first (they don't depend on B); keep B in shadow until it passes.</td></tr>
+  <tr><td>AI quality or cost off target</td><td>M9–M10 extend</td><td>Eval set from week 12; budget alerts; feature can launch disabled behind a flag.</td></tr>
+  <tr><td>Load at market open</td><td>Outages at 09:15 IST</td><td>Load test in M13 with recorded tick bursts; autoscale ahead of open.</td></tr>
+</table>
+</section>
+
+
+<section id="sources">
+<h2>13. Sources</h2>
+<p>Pricing and regulatory details were gathered in October 2026. Several sources are broker or industry blogs; confirm against official pages before committing.</p>
+<ul class="sources">
+  <li>Zerodha, Kite Connect sign-up and plans: <a href="https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/how-do-i-sign-up-for-kite-connect">support.zerodha.com</a></li>
+  <li>Zerodha forum, Kite Connect fee revised from ₹2000 to ₹500: <a href="https://kite.trade/forum/discussion/15015/revising-kite-connect-fees-from-2000-to-500-per-month">kite.trade</a></li>
+  <li>Zerodha, free personal APIs: <a href="https://zerodha.com/z-connect/updates/free-personal-apis-from-kite-connect">zerodha.com</a></li>
+  <li>Broker API charges comparison 2026: <a href="https://cernoquant.com/blog/broker-api-charges-comparison">cernoquant.com</a></li>
+  <li>Dhan API data pricing: <a href="https://cernoquant.com/blog/dhan-api-charges">cernoquant.com</a></li>
+  <li>Best brokers for algo trading in India 2026: <a href="https://algotest.in/blog/best-brokers-for-algo-trading-in-india/">algotest.in</a></li>
+  <li>SEBI algo rules effective 1 April 2026 (FYERS): <a href="https://fyers.in/community/blogs-gdppin8d/post/sebi-s-new-algo-trading-rules-kick-in-on-april-1-here-is-what-changes-Yew3vdG4CgoXk1q">fyers.in</a></li>
+  <li>SEBI algo trading framework guide: <a href="https://www.quantinsti.com/articles/algorithmic-trading-india/">quantinsti.com</a></li>
+  <li>SEBI algo regulations for retail (AlgoBulls): <a href="https://algobulls.com/blog/industry-insights-and-updates/sebi-new-algotrading-regulations-for-retail-investors-2026">algobulls.com</a></li>
+  <li>TrueData market data APIs: <a href="https://truedata.in/market-data-apis">truedata.in</a></li>
+  <li>Real-time market data cost guide: <a href="https://onetradejournal.com/trading-apis/real-time-market-data-cost">onetradejournal.com</a></li>
+  <li>Kite forum, third-party display of real-time data: <a href="https://kite.trade/forum/discussion/comment/32656">kite.trade</a></li>
+  <li>Anthropic model pricing and API documentation: <a href="https://platform.claude.com/docs">platform.claude.com/docs</a></li>
+</ul>
+</section>
+
+<footer>TrdoMode backend architecture · proposal v1.0 · 24 Oct 2026. Not legal or investment advice. Prices and regulations change; verify before contracting.</footer>
+</div>
+</body>
+</html>

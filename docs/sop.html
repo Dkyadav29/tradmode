@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrdoMode Standard Operating Procedures</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1c2230; --muted: #5d6779; --line: #e2e6ee; --card: #f6f8fb; --edge: #b9c2d2;
+    --accent: #2f6fde; --accent-bg: #e8f0fd; --up: #14814f; --up-bg: #e4f4ec; --down: #c03838; --down-bg: #fbe9e9;
+    --warn: #9a6400; --warn-bg: #fbf1de; --code: #eef1f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #11151c; --fg: #e3e7ee; --muted: #9aa4b5; --line: #262d39; --card: #171c25; --edge: #3a4456;
+      --accent: #6d9ef5; --accent-bg: #1a2740; --up: #4cc38a; --up-bg: #15291f; --down: #ef7171; --down-bg: #331a1c;
+      --warn: #e0a84a; --warn-bg: #2f2615; --code: #1e2430;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 48px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 22px 0 6px; }
+  h4 { font-size: 14px; margin: 14px 0 4px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  p, li { margin: 6px 0; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .where { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  a { color: var(--accent); }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: 13px; overflow-wrap: anywhere; }
+  pre { background: var(--code); padding: 10px 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+  ol, ul { padding-left: 22px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  .tablewrap { overflow-x: auto; }
+  .note { background: var(--card); border-left: 3px solid var(--accent); padding: 8px 12px; border-radius: 4px; margin: 12px 0; }
+  .warn { border-left-color: var(--warn); background: var(--warn-bg); }
+  .stop { border-left-color: var(--down); background: var(--down-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; columns: 2; column-gap: 28px; }
+  .toc a { display: block; text-decoration: none; padding: 2px 0; font-size: 14px; }
+  @media (max-width: 600px) { .toc { columns: 1; } }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+  .meta div { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+  .meta b { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .role { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; padding: 1px 7px; border-radius: 10px; background: var(--accent-bg); color: var(--accent); margin-left: 6px; vertical-align: middle; }
+  .role.admin { background: var(--warn-bg); color: var(--warn); }
+  .role.ops { background: var(--up-bg); color: var(--up); }
+  .role.super { background: var(--down-bg); color: var(--down); }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 12px 0 14px; }
+  .flow .st { flex: 1 1 130px; background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: 7px 9px; font-size: 13px; line-height: 1.35; }
+  .flow .st b { display: block; color: var(--accent); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 2px; }
+  .flow .ar { align-self: center; color: var(--muted); font-size: 16px; }
+  @media (max-width: 600px) { .flow { flex-direction: column; } .flow .ar { transform: rotate(90deg); } }
+  .check li::marker { content: "☐ "; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>TrdoMode Standard Operating Procedures</h1>
+<p class="sub">One procedure per module: purpose, who does it, preconditions, steps, outputs, checks and pitfalls. Version 1.0, 2 December 2026. Companion to the <a href="user-manual.html">User Manual</a> (what each screen shows) and the <a href="status-and-user-manual.html">status report</a>.</p>
+
+<div class="note warn"><b>Scope and standing rules.</b> TrdoMode is a paper-trading and research workspace on real NSE/BSE data. The equity engine never sends an order to a broker. Real orders exist only in <em>Broker Accounts</em> (your own broker, explicitly enabled per connection) and in the <em>Live F&amp;O</em> layer (admin-only, dry-run until deployment phase 3). Nothing in the product is investment advice, and no screen promises an accuracy figure that was not measured after the fact.</div>
+
+<h4>Roles used in this document</h4>
+<div class="meta">
+  <div><b>User</b> Any signed-in account: paper trading, analysis, journal, reports, broker connections.</div>
+  <div><b>Admin</b> <code>is_staff</code>: Django admin, Quant Lab research and approvals, Live F&amp;O Control, forecast runs.</div>
+  <div><b>Super Admin</b> <code>is_superuser</code>: everything above plus AI Model Monitoring.</div>
+  <div><b>Operator</b> Whoever runs the server, the daily scripts and the data jobs (command line access).</div>
+</div>
+
+<nav class="toc">
+  <a href="#cycle">A. Daily operating cycle</a>
+  <a href="#m-account">B1. Account and sign-in</a>
+  <a href="#m-dashboard">B2. Dashboard</a>
+  <a href="#m-markets">B3. Markets</a>
+  <a href="#m-screener">B4. Stock Screener</a>
+  <a href="#m-scanner">B5. Strategy Scanner</a>
+  <a href="#m-trade">B6. Manual Trading (paper)</a>
+  <a href="#m-analysis">B7. AI Historical Analysis</a>
+  <a href="#m-quant">B8. Quant Lab</a>
+  <a href="#m-next">B8.2 Quant Lab: Next session</a>
+  <a href="#m-portfolio">B9. Portfolio</a>
+  <a href="#m-journal">B10. Trade Journal and Trade Review</a>
+  <a href="#m-news">B11. Market News</a>
+  <a href="#m-backtest">B12. Backtesting</a>
+  <a href="#m-risk">B13. Risk Analysis</a>
+  <a href="#m-reports">B14. Reports</a>
+  <a href="#m-brokers">B15. Broker Accounts (real orders)</a>
+  <a href="#m-settings">B16. Settings</a>
+  <a href="#m-aimonitor">B17. AI Model Monitoring</a>
+  <a href="#m-fno">B18. Live F&amp;O Control</a>
+  <a href="#ops-setup">C1. First-time setup</a>
+  <a href="#ops-data">C2. Market data jobs</a>
+  <a href="#ops-daily">C3. After-close daily run</a>
+  <a href="#ops-deploy">C4. Deployment and environment</a>
+  <a href="#ops-verify">C5. Verification before a change goes live</a>
+  <a href="#incidents">D. Incident procedures</a>
+  <a href="#rules">E. Simulator and safety rules</a>
+</nav>
+
+<!-- ============================================================ A -->
+<h2 id="cycle">A. Daily operating cycle</h2>
+<p>Indian market hours are 09:15 to 15:30 IST. The cycle below keeps every screen current and every record scored. Steps marked Operator run from the command line in <code>backend/</code> with the project's virtual environment (<code>.venv\Scripts\python.exe manage.py …</code>).</p>
+<div class="tablewrap"><table>
+<tr><th>When (IST)</th><th>Who</th><th>What</th><th>Why</th></tr>
+<tr><td>Before 09:00</td><td>Operator</td><td>Check the server (or dev server) is running with the market feed enabled; check <em>Settings → Data sources</em> shows yesterday's session as the last bar.</td><td>The feed fills prices, resting orders and news during the day.</td></tr>
+<tr><td>09:00</td><td>User</td><td>Read <em>Dashboard</em> (watchlist, news, active trades) and <em>Quant Lab → Next session</em> (yesterday's calls for today, with prices).</td><td>Plan the day from the stored forecasts and the paper book.</td></tr>
+<tr><td>09:15–15:20</td><td>User</td><td>Place and manage paper orders on <em>Manual Trading</em>; MIS orders only in this window.</td><td>Fills come from live 1-minute bars; MIS is squared off at 15:20.</td></tr>
+<tr><td>Optional, every 30 min</td><td>Operator</td><td><code>scripts\daily-picks\loop.ps1</code> runs intraday snapshots of the daily picks.</td><td>Intraday Excel snapshots; no Yahoo download during the day (rate limits).</td></tr>
+<tr><td>16:00</td><td>Server</td><td>The market feed runs the end-of-day ingest (<code>--eod-after 16:00</code>).</td><td>Final daily bars for every stock in the app and research universe.</td></tr>
+<tr><td>16:20 onwards</td><td>Operator</td><td>After-close run (<a href="#ops-daily">C3</a>): refresh history, daily picks, record predictions, evaluate, fundamentals refresh, next-session forecast.</td><td>Scores yesterday's calls against real bars; writes tomorrow's forecasts.</td></tr>
+<tr><td>After the run</td><td>User / Admin</td><td>Review <em>Quant Lab → Next session</em> (measured record strip, new calls), <em>Decisions</em>, <em>Accuracy &amp; latency</em>; write journal notes.</td><td>Records are only useful if read and acted on with judgement.</td></tr>
+<tr><td>Weekly</td><td>Admin</td><td>Review Quant Lab research runs, approve or retire strategy versions, review Live F&amp;O rollouts (if any).</td><td>Human-in-the-loop promotion.</td></tr>
+<tr><td>Yearly (December)</td><td>Operator</td><td><code>manage.py load_holidays holidays.csv --replace-year YYYY</code> with the official NSE list.</td><td>Session calendar for fills, expiries and forecasts.</td></tr>
+</table></div>
+
+<!-- ============================================================ B -->
+<h2 id="m-account">B1. Account and sign-in <span class="role">User</span></h2>
+<p class="where">Sign-in screen; Settings → Account</p>
+<h4>Purpose</h4><p>Every order, journal note, watchlist, charge rate and risk threshold is stored per account on the server.</p>
+<h4>Procedure</h4>
+<ol>
+<li>Register with email and a password of at least 10 characters; accept the privacy notice. The first admin is created by the Operator with <code>manage.py createsuperuser</code>.</li>
+<li>Sign in. Sessions use short-lived access tokens that refresh automatically; signing out on one device does not sign out others.</li>
+<li>To start the paper account again: <em>Settings → Account → Reset paper account</em>, confirm with your password. Starting cash is the server setting <code>PAPER_STARTING_CASH</code> (default ₹10,00,000).</li>
+<li>To remove the account: <em>Settings → Account → Delete your account</em>, confirm with your password. Broker API keys stored for the account are deleted with it.</li>
+</ol>
+<h4>Checks</h4><ul class="check"><li>The top bar shows your market (India or US) and the data-source badge with its as-of time.</li><li>Admin and Super Admin entries appear in the sidebar only for those roles.</li></ul>
+
+<h2 id="m-dashboard">B2. Dashboard <span class="role">User</span></h2>
+<p class="where">Route <code>/</code></p>
+<h4>Purpose</h4><p>One-screen morning read: portfolio summary and simulated cash, watchlist, top gainers and losers of the universe for the last session, active simulated trades, recently viewed stocks, recent company and market news, saved historical-analysis summaries, upcoming earnings and events.</p>
+<h4>Procedure</h4>
+<ol>
+<li>Switch market (India / US) in the top bar; every card follows the market.</li>
+<li>Add stocks to the watchlist from any stock's page; click a watchlist row to open it in Manual Trading.</li>
+<li>Use the news card to see what moved before the open; items are tagged by keyword rules and marked "auto-tagged".</li>
+</ol>
+<h4>Pitfalls</h4><ul><li>"Upcoming earnings &amp; events" fills only when the corporate-events feed is connected; empty is a data state, not an error.</li><li>Gainers and losers are for the <em>universe</em> and the <em>last completed session</em>, not live.</li></ul>
+
+<h2 id="m-markets">B3. Markets <span class="role">User</span></h2>
+<p class="where">Route <code>/markets</code></p>
+<h4>Purpose</h4><p>Market context: benchmark day range and 52-week range, breadth of the universe, sector performance (equal-weighted average of universe stocks), and the full stock table.</p>
+<h4>Procedure</h4><ol><li>Read breadth and sector performance before judging any single stock's move.</li><li>Click a row to open the stock in Manual Trading.</li></ol>
+<h4>Checks</h4><ul class="check"><li>Every price block carries a provenance badge: <em>Delayed</em> (refreshed in the last few minutes during market hours) or <em>Stored</em> (last server update, with time).</li></ul>
+
+<h2 id="m-screener">B4. Stock Screener <span class="role">User</span></h2>
+<p class="where">Route <code>/screener</code></p>
+<h4>Purpose</h4><p>Filter the universe by sector, price, RSI, position vs SMA 50, volume vs average and distance from the 52-week high. The result is a technical snapshot, not a recommendation.</p>
+<h4>Procedure</h4><ol><li>Set filters; the table updates as you type.</li><li>From a row use <em>Trade</em> (opens Manual Trading) or <em>Analyse</em> (opens AI Historical Analysis with the stock preselected).</li></ol>
+
+<h2 id="m-scanner">B5. Strategy Scanner <span class="role">User</span></h2>
+<p class="where">Route <code>/strategies</code></p>
+<h4>Purpose</h4><p>Rule-based signals (default parameters) for every strategy on every stock on the latest session, as a signal matrix. "In trade" means the rule entered earlier and has not exited.</p>
+<h4>Procedure</h4><ol><li>Pick a strategy at the top or click a matrix row to load it.</li><li>Use <em>Backtest this strategy on this stock</em> to open Backtesting prefilled, or <em>Open the paper-trading screen</em>.</li></ol>
+<h4>Pitfalls</h4><ul><li>These are the browser-side strategy rules, not the Quant Lab validated strategies. A scanner signal has not passed any out-of-sample gate.</li></ul>
+
+<h2 id="m-trade">B6. Manual Trading (paper) <span class="role">User</span></h2>
+<p class="where">Route <code>/trade</code>: chart with Next move and Forecast tabs, Trade setup, Order ticket, Historical context, News timeline; lower tabs Orders, Calculator, Position</p>
+<h4>Purpose</h4><p>Place simulated orders against real exchange prices with itemised Indian charges and a confirmation step; the server records every order in an append-only ledger.</p>
+<div class="flow">
+  <div class="st"><b>1 Select</b> Stock via search or any page's row click</div><div class="ar">→</div>
+  <div class="st"><b>2 Read</b> Trade setup (buy / sell / wait with reasons), chart, news timeline</div><div class="ar">→</div>
+  <div class="st"><b>3 Ticket</b> Side, product (CNC delivery / MIS intraday), type (market / limit / stop-loss), quantity, price</div><div class="ar">→</div>
+  <div class="st"><b>4 Review</b> Charges estimate, risk-to-reward, capital required</div><div class="ar">→</div>
+  <div class="st"><b>5 Confirm</b> Dialog, then the server fills or rests the order</div><div class="ar">→</div>
+  <div class="st"><b>6 Manage</b> Orders tab: status, cancel resting orders; Position tab: average cost, unrealised P&amp;L</div>
+</div>
+<h4>Preconditions</h4><ul><li>Data freshness badge is not stale. A market order during market hours first refreshes the price if it is older than 90 seconds.</li><li>For MIS: between 09:15 and 15:20 IST only.</li></ul>
+<h4>Procedure notes</h4>
+<ol>
+<li><b>Market order</b> fills at the latest stored price. <b>Marketable limit</b> fills the same way. Any other limit or stop-loss order rests as OPEN and is filled by the feed worker from 1-minute bars once the price crosses; DAY validity, cancelled at the end of its session.</li>
+<li>Use the <em>Calculator</em> tab to size a position before placing it (quantity for a fixed rupee risk between entry and stop).</li>
+<li>Short selling is not simulated; a SELL needs an existing position.</li>
+<li>After an exit, write the thesis and outcome in the Trade Journal (<a href="#m-journal">B10</a>).</li>
+</ol>
+<h4>Checks</h4><ul class="check"><li>Every state change appears in the Orders tab with its timestamp (OrderEvent log).</li><li>Charges on the ticket match the schedule in Settings; the server recomputes them on every order.</li></ul>
+<h4>Pitfalls</h4><ul><li>At 15:20 the server cancels pending MIS orders and squares off open MIS positions at market; do not expect an MIS position to carry overnight.</li><li>Orders carry an idempotency key: a retried submit does not duplicate.</li></ul>
+
+<h2 id="m-analysis">B7. AI Historical Analysis <span class="role">User</span></h2>
+<p class="where">Route <code>/analysis</code></p>
+<h4>Purpose</h4><p>Compare a proposed trade with the stock's most similar past setups (nearest-neighbour search on 10 technical features) and report what followed: returns, drawdowns, benchmark moves, with sample sizes and uncertainty. Seven model types with walk-forward scores sit beside it.</p>
+<h4>Procedure</h4>
+<ol>
+<li>Choose the stock, buy date, holding horizon and the other proposed-trade inputs; results update automatically.</li>
+<li>Read <em>Sample &amp; assumptions</em> first: sample size, candidates screened, search range, benchmark. If the page says the data is insufficient, stop; that is the answer.</li>
+<li>Open <em>Closest historical matches</em>; click a match to inspect its chart, forward returns and the news before its buy date.</li>
+<li>Read <em>Biases to keep in mind</em> and the <em>Out-of-sample check</em> (not used by the analysis) before acting.</li>
+<li>Save the analysis if you want its summary on the Dashboard.</li>
+</ol>
+<h4>Rules the page follows</h4><ul><li>Features for the buy date use only data available on that date; candidate matches must have their whole holding window end before the buy date.</li><li>Frequencies are described as observations, never as probabilities of the future.</li></ul>
+
+<h2 id="m-quant">B8. Quant Lab <span class="role">User</span><span class="role admin">Admin for research and approvals</span></h2>
+<p class="where">Route <code>/quant</code>: tabs Decisions, Next session, Research, Strategies, Accuracy &amp; latency, Risk limits</p>
+<h4>Purpose</h4><p>Server-side research engine: generate strategy hypotheses, backtest with real costs, validate out of sample, promote only with admin approval, and let approved strategies produce BUY / SELL / WAIT decisions with a full priced plan. The engine never places orders.</p>
+
+<h3>B8.1 Decisions (universe scan)</h3>
+<ol>
+<li>Choose <em>App stocks</em> or <em>Full research universe</em> (slower) and press <em>Rescan</em> if the subtitle time is old. Scans are cached until data, strategies, risk limits or your orders change.</li>
+<li>Read the <em>Why</em> column before anything else. The two most common reasons for all-WAIT are: the kill switch is on (Risk limits tab), and no strategy is both validated and approved.</li>
+<li>For a BUY row, open the card: entry range, expected execution, stop and its gap-through risk, targets, quantity and the binding limit, charges, maximum planned loss, model confidence, historical win rate with its interval, invalidation conditions and signal expiry.</li>
+<li>Use <em>Paper trade</em> to carry the plan to Manual Trading; confirm the order yourself.</li>
+</ol>
+<div class="note">Entry, stop and quantity appear only for BUY or SELL decisions. A WAIT row shows the last close and the reason. This is by design: a plan is priced only when every check passed.</div>
+
+<h3>B8.3 Research <span class="role admin">Admin</span></h3>
+<ol>
+<li>Set a budget (5 to 400 candidates) and optionally restrict families; press <em>Start</em>. One run per market at a time; a run interrupted by a restart is marked FAILED after 3 hours.</li>
+<li>Follow progress; the experiments table fills as candidates are tested. Rejected experiments stay on record and count toward the multiple-testing total.</li>
+<li>Open an experiment to read the 12 gates, walk-forward folds, regime breakdown, robustness and the deflated Sharpe.</li>
+</ol>
+<h4>Command-line equivalent</h4><pre>manage.py run_research --budget 60 [--market IN]</pre>
+
+<h3>B8.4 Strategies <span class="role admin">Admin</span></h3>
+<ol>
+<li>Only VALIDATED experiments appear as PENDING versions. Review the out-of-sample statistics and the description.</li>
+<li><em>Approve</em> makes the version ACTIVE (it starts voting in Decisions) and retires the previous active version of the same family. Add a note.</li>
+<li><em>Retire</em> stops a version. <em>Roll back</em> re-activates the previous version. Parameters never change in place.</li>
+</ol>
+<div class="note warn">Approval is a human decision. Do not approve because a run finished; approve because you read the gates and accept the strategy's behaviour in every regime shown.</div>
+
+<h3>B8.5 Accuracy &amp; latency</h3>
+<p>Every BUY decision is scored later (Target 1 before stop, stop first, not filled, expired) with a Brier score and reliability bins; needs 30+ resolved decisions to judge. Latency shows P50/P95/P99 per stage. Run <code>manage.py evaluate_decisions</code> daily after the EOD ingest (the view also resolves pending decisions on load).</p>
+
+<h3>B8.6 Risk limits</h3>
+<ol>
+<li>Set risk per trade, position and exposure caps, sector cap, daily loss and drawdown limits, correlation limit, liquidity participation, minimum model confidence.</li>
+<li>The <b>emergency kill switch</b> stops all executable signals for your account: Decisions become WAIT, and Next session withholds position sizes (prices stay visible). Turn it off deliberately; the state is per account.</li>
+</ol>
+
+<h2 id="m-next">B8.2 Quant Lab: Next session <span class="role">User</span><span class="role admin">Admin to compute</span></h2>
+<p class="where">Route <code>/quant</code>, tab <em>Next session</em>. Engine: <code>backend/apps/quant/forecast.py</code>; detail in <a href="next-session-forecast.md">next-session-forecast.md</a></p>
+<h4>Purpose</h4><p>After the close, for every stock: the probability that the next close is higher, the expected open and close with 80% ranges, one-session plan levels (entry, stop, target), a BUY / AVOID / WAIT call with a confidence tier, this stock's 120-session walk-forward record, and context flags (news burst, scheduled event, results pending, balance-sheet cautions, circuit move, illiquidity, stale data). Every stored forecast is scored once its next session closes; the page headlines only that measured record.</p>
+<div class="flow">
+  <div class="st"><b>16:00</b> EOD ingest writes final bars</div><div class="ar">→</div>
+  <div class="st"><b>Score</b> Yesterday's forecasts get open/high/low/close, direction right, range coverage, plan result</div><div class="ar">→</div>
+  <div class="st"><b>Fit</b> k-NN, ridge, logistic, regime on the stock's own history</div><div class="ar">→</div>
+  <div class="st"><b>Verdict</b> Edge + walk-forward skill + flags → tier and call</div><div class="ar">→</div>
+  <div class="st"><b>Read</b> Tab shows prices, call, qty, record; detail card shows models, flags, news, fundamentals, past calls</div>
+</div>
+<h4>Procedure (reading)</h4>
+<ol>
+<li>Read the <em>Measured record</em> strip first: scored count, direction hit rate with its 95% interval against the always-up guess, Brier skill, 80% range coverage, BUY-plan net per fill, AVOID-call average return. Until a few hundred forecasts are scored, treat the interval as the answer, not the point estimate.</li>
+<li>Pick <em>App stocks</em> or <em>Full universe</em>, and filter to <em>Buy / avoid</em> or <em>Buy only</em>.</li>
+<li>For each row: <em>Exp. open</em> and <em>Exp. close (80% range)</em> are tomorrow's prices from today's close; <em>Entry / Stop / Target</em> are the plan levels; <em>Qty</em> is sized under your Risk limits for BUY calls; <em>Stock record</em> is this stock's own walk-forward hit rate and sample.</li>
+<li>Click a row. In the detail card read, in order: the explanation paragraph; <em>Tomorrow's prices</em> with each model's probability; the plan with your quantity, capital and maximum planned loss; the walk-forward record (hit rate interval vs base, Brier skill, coverage, plan statistics, 30-session blocks); caution flags; company fundamentals; news; events; past forecasts for the stock with realised outcomes.</li>
+<li>Act only through Manual Trading (<em>Paper trade</em> button on BUY calls) and confirm the order yourself. AVOID means do not buy; the engine never shorts.</li>
+<li>Use the session dropdown (appears once more than one day is stored) to look back and compare any day's calls with what happened.</li>
+</ol>
+<h4>Procedure (computing) <span class="role admin">Admin</span></h4>
+<ol>
+<li>Normal path: the after-close run (<a href="#ops-daily">C3</a>) runs <code>manage.py forecast_next_session --market IN --universe all</code> after <code>ingest_fundamentals</code>. About 4 seconds per stock; 511 stocks take about 12 to 35 minutes.</li>
+<li>Manual path: press <em>Compute now</em> for the selected universe; progress shows done/total and the table reloads when finished. One run per market at a time.</li>
+<li>A session is forecast once per stock and never overwritten. <code>--force</code> recomputes only forecasts that are not yet scored; use it only after an engine change.</li>
+</ol>
+<h4>Raising the hit rate honestly</h4>
+<ol>
+<li>Use the <em>Confidence</em> filter (≥ 55%, 60%, 65%, 70%) to keep only the strongest calls; the <em>Accuracy by confidence</em> table shows the hit rate and the share of sessions at each level, walk-forward and live.</li>
+<li>Read the <em>Plan rule design</em> grid before changing targets or stops: a smaller target and a wider stop raise the hit rate and lower the net return. Choose a rule by its net return per fill, not by its hit rate.</li>
+<li>Do not quote any hit rate without its sample size, interval and net return; the page never does.</li>
+</ol>
+<h4>How the call is decided</h4>
+<ul>
+<li>Edge = P(up) − 0.5. <b>HIGH</b>: |edge| ≥ 10%, positive Brier skill and the stock's hit-rate interval entirely above 50%. <b>MEDIUM</b>: |edge| ≥ 5% with positive skill. Otherwise <b>LOW</b>.</li>
+<li>NEWS_DRIVEN (≥ 3 headlines in 3 days and at least twice the stock's usual count), EVENT and RESULTS_PENDING each lower the tier one step. STALE_DATA, CIRCUIT (last move ≥ 9.5%) and ILLIQUID force WAIT.</li>
+<li>BUY = up with HIGH or MEDIUM; AVOID = down with HIGH or MEDIUM; everything else WAIT.</li>
+</ul>
+<div class="note stop"><b>What this module does not claim.</b> Next-session returns are mostly noise. A good result is a hit rate a few points above the base rate with positive skill and a range that covers about 80% of outcomes. The first real run (2 Dec 2026) gave hit rates of 43–60% against base rates of 43–56%; the one-session plan was about break-even after intraday charges. Anyone quoting a fixed accuracy for this page is not quoting the page.</div>
+<h4>Checks</h4><ul class="check"><li>The subtitle shows the as-of session and the computed time; both should be today's after-close run.</li><li><em>Stock record</em> sample is 120 for stocks with full history; recent listings with fewer than 460 sessions are skipped and listed as errors in the run summary.</li><li>Fundamentals block shows a quarter end within the last two quarters; otherwise run <code>ingest_fundamentals</code>.</li></ul>
+
+<h2 id="m-portfolio">B9. Portfolio <span class="role">User</span></h2>
+<p class="where">Route <code>/portfolio</code>: Holdings, Open positions, Closed positions, Transactions</p>
+<h4>Purpose</h4><p>Positions and performance rebuilt daily from the order ledger: marked value chart, asset allocation, holdings (delivery), open intraday positions and resting orders, closed positions with realised P&amp;L, and the full transaction list with filters.</p>
+<h4>Rules</h4><ul><li>Positions use weighted-average cost per symbol and product.</li><li>Buy-side charges stay with the position and are released proportionally on each partial exit, so realised P&amp;L is net of all charges.</li></ul>
+<h4>Procedure</h4><ol><li>Check Holdings before placing a new buy: the decision engine does not pyramid positions, and Risk Analysis caps depend on current exposure.</li><li>Use the Transactions filters (stock, order type, P&amp;L status, session range) to reconcile with the Journal and Reports.</li></ol>
+
+<h2 id="m-journal">B10. Trade Journal and Trade Review <span class="role">User</span></h2>
+<p class="where">Routes <code>/journal</code>, <code>/journal/:id</code></p>
+<h4>Purpose</h4><p>Thesis-versus-outcome review. The journal lists entries with search, side and outcome filters, and totals (entries, realised exits, realised net P&amp;L, total charges, entries with rationale). Trade Review opens one trade: chart, levels, notes and what followed.</p>
+<h4>Procedure</h4>
+<ol>
+<li>Before or right after entry, write the rationale: setup, why now, invalidation level, intended horizon.</li>
+<li>After exit, record the outcome and what differed from the thesis. Aim for "entries with rationale" at 100%.</li>
+<li>Monthly, filter by outcome and read the losing trades first; compare with Reports → P&amp;L by stock.</li>
+</ol>
+
+<h2 id="m-news">B11. Market News <span class="role">User</span></h2>
+<p class="where">Route <code>/news</code></p>
+<h4>Purpose</h4><p>Headlines from Google News RSS (headline, publisher, time, link only), mapped to the stocks mentioned and to the first session the market could react; after-close items map to the next session. Category and sentiment come from keyword rules, shown as "auto-tagged".</p>
+<h4>Procedure</h4><ol><li>Filter by scope (market or stock), stock, sentiment, dates, search text.</li><li>Circles on the timeline mark the first tradable session per item (green positive, red negative, grey neutral).</li><li>Treat sentiment as a rough tag; read the headline.</li></ol>
+<h4>Operator note</h4><p>The feed is refreshed by the market feed every 15 minutes while running, or by <code>manage.py ingest_news --days 30</code>. "News feed not connected" means no items are stored for the market yet.</p>
+
+<h2 id="m-backtest">B12. Backtesting <span class="role">User</span></h2>
+<p class="where">Route <code>/backtest</code></p>
+<h4>Purpose</h4><p>Run a browser-side strategy on a stock's daily history with the account's charge rates. Backtests describe the past only.</p>
+<h4>Procedure</h4><ol><li>Configure strategy, parameters, stock, period, capital and risk rules; press run.</li><li>Read the equity curve, trade list and statistics; compare with buy-and-hold.</li><li>Do not tune parameters until the curve looks good and then trade it: that is curve-fitting. Prefer Quant Lab, which validates out of sample and counts every attempt.</li></ol>
+
+<h2 id="m-risk">B13. Risk Analysis <span class="role">User</span></h2>
+<p class="where">Route <code>/risk</code></p>
+<h4>Purpose</h4><p>Portfolio risk of current holdings: equity, gross exposure, portfolio volatility, historical max drawdown, largest position, loss if all stops hit; exposure by stock and sector; stop-loss exposure per trade; scenario analysis (value × shock × trailing beta); correlation between holdings; position sizing calculator; risk thresholds with warnings.</p>
+<h4>Procedure</h4><ol><li>Set your thresholds once (max position share, sector share, daily loss, drawdown); warnings compare the book against them.</li><li>Before a new buy, use the sizing calculator so a stop-out risks a fixed share of equity.</li><li>Read the correlation matrix: two highly correlated holdings are one position for risk purposes.</li></ol>
+
+<h2 id="m-reports">B14. Reports <span class="role">User</span></h2>
+<p class="where">Route <code>/reports</code></p>
+<h4>Purpose</h4><p>Portfolio value, overall return, realised net, unrealised, closed trades, average win and loss, turnover, charges per turnover; realised net P&amp;L by month; charges by type; P&amp;L by stock; all executed simulated orders with CSV export.</p>
+<h4>Procedure</h4><ol><li>Export CSV at month end for your own records.</li><li>Charges are estimates from the schedule in Settings; check them against your broker's contract notes before relying on them.</li></ol>
+
+<h2 id="m-brokers">B15. Broker Accounts (real orders) <span class="role">User</span></h2>
+<p class="where">Route <code>/brokers</code></p>
+<h4>Purpose</h4><p>Connect your own Zerodha, Upstox, Dhan or Alpaca account to sync funds, holdings and orders. Optional live orders are off by default and have to be explicitly enabled per connection, with a per-order value limit, a daily order limit and a kill switch.</p>
+<div class="note stop"><b>Real money.</b> Real orders can lose real money and cannot be undone once filled. In India, broker API orders fall under SEBI's algo-trading rules; use the <em>Paper (no real money)</em> environment unless you have decided otherwise and understand your broker's terms.</div>
+<h4>Procedure: connect</h4>
+<ol>
+<li><em>Add a broker</em>: choose the broker for your market, enter your own API key and secret, choose the environment (<em>Paper</em> or <em>Live account</em>). Register the shown <em>Redirect URL</em> with the broker. Keys are stored encrypted on the server and never shown again.</li>
+<li>Complete the broker's login (OAuth) when prompted; the connection shows CONNECTED with the account id and name.</li>
+<li>Sync: holdings, positions and broker orders appear in their tabs. Read <em>Last error</em> if the status is not CONNECTED.</li>
+</ol>
+<h4>Procedure: enable live orders (deliberate, reversible)</h4>
+<ol>
+<li>Open the connection's <em>Live trading</em> tab and press <em>Enable live orders…</em> (only when CONNECTED).</li>
+<li>Read the warning text in full, set <em>Max value per order</em> and <em>Max live orders per day</em> (1–200), tick the acknowledgement, enter your TrdoMode password, confirm.</li>
+<li>From now on, orders you confirm with the live option go to the broker. The tab shows the limit, today's count and every broker order; a pending order can be cancelled from the row.</li>
+<li><em>Turn off live orders</em> (kill switch) disables sending immediately; it does not cancel orders already at the broker. Cancel those from the row.</li>
+</ol>
+<h4>Checks</h4><ul class="check"><li>Environment badge matches your intent (paper vs live).</li><li>Daily counter resets per session; the per-order limit is enforced server-side.</li></ul>
+
+<h2 id="m-settings">B16. Settings <span class="role">User</span></h2>
+<p class="where">Route <code>/settings</code>: Transaction charge rates, Appearance, Data sources, Broker connectivity, Account</p>
+<h4>Purpose</h4><p>Your charge schedule (used by the order ticket, expense calculator, journal and backtests), theme, data-source information, broker connectivity notes and account actions.</p>
+<h4>Procedure: charge rates</h4>
+<ol>
+<li>Start from the admin default schedule (versioned, maintained in Django admin). To save your own: broker profile name, default exchange, rates last reviewed, brokerage mode (flat ₹/order or percent with cap), STT delivery and intraday, exchange transaction NSE/BSE, SEBI fee, stamp duty, GST, DP charge.</li>
+<li>Review against your broker's current schedule at least quarterly and update <em>Rates last reviewed</em>.</li>
+</ol>
+<h4>Data sources</h4><p>Shows the active source and its licence note. The development source (Yahoo Finance) is not licensed for showing exchange data to other users; a public launch needs a licensed vendor (see <code>backend-architecture.html</code> §5).</p>
+
+<h2 id="m-aimonitor">B17. AI Model Monitoring <span class="role super">Super Admin</span></h2>
+<p class="where">Route <code>/admin/ai-monitor</code>; API <code>/api/v1/admin/ai-monitor/</code> (<a href="ai-monitor-api.md">ai-monitor-api.md</a>)</p>
+<h4>Purpose</h4><p>Audit of every forecast the browser-side AI models made in the daily picks run (ensemble, k-NN, ridge, logistic, regime, Monte Carlo, base rate; horizons 5, 10, 20 sessions), stored append-only and scored against actual prices once the horizon has passed: accuracy, correct/wrong counts, average stock return, profit factor, max drawdown, with filters and CSV export.</p>
+<h4>Procedure</h4>
+<ol>
+<li>The after-close run records predictions (<code>manage.py record_predictions reports/daily-picks/work/picks.json</code>) and scores due ones (<code>manage.py evaluate_predictions</code>). Recording refuses a same-day file before 16:00 unless <code>--force</code>.</li>
+<li>Filter by date range, stock, model, direction, status and horizon. Compare each model against the base rate at the same horizon before trusting it.</li>
+<li>Non-super-admin attempts are denied and written to the audit log.</li>
+</ol>
+
+<h2 id="m-fno">B18. Live F&amp;O Control <span class="role admin">Admin</span></h2>
+<p class="where">Route <code>/admin/fno</code>; backend <code>apps/fno</code>; specification <a href="fno-live-brd-v2.md">fno-live-brd-v2.md</a>; traceability <a href="fno-implementation-map.md">fno-implementation-map.md</a></p>
+<h4>Purpose</h4><p>The production execution layer for NSE F&amp;O: contract master with lot sizes, premium-based cost engine, 0.5% / 1.5% / 4% risk vetoes, basket-margin and 50:50 cash check, a strict seven-step signal-to-order pipeline, an order gateway capped at 9 orders per second, a gateway-level kill switch with a logged drill, entry-fixed exit policy, staged model rollout (shadow → 25% → full) and gate-to-gate deployment phases 0–5. Every order stage is written to an immutable hash-chained record. Nothing reaches a broker before phase 3, and only through the pipeline.</p>
+<h4>Order of operations (first time)</h4>
+<div class="flow">
+  <div class="st"><b>1 Seed</b> <code>manage.py fno_seed</code>: lot revisions, phase gates, default config, armed global kill switch</div><div class="ar">→</div>
+  <div class="st"><b>2 Configure</b> Review every veto parameter; any change needs an approval note and is logged</div><div class="ar">→</div>
+  <div class="st"><b>3 Register</b> Algo ID, broker connection, hosting, static IP and whitelist, 2FA test</div><div class="ar">→</div>
+  <div class="st"><b>4 Contracts</b> Load the instruments CSV (chunked upload) and the event calendar</div><div class="ar">→</div>
+  <div class="st"><b>5 Phases</b> Record evidence and risk-owner sign-offs; advance only when every gate holds</div><div class="ar">→</div>
+  <div class="st"><b>6 Rollouts</b> Create a model version in SHADOW; advance to PARTIAL and FULL with weekly reviews</div><div class="ar">→</div>
+  <div class="st"><b>7 Pipeline</b> Evaluate (dry run) every signal; live submit only from phase 3 after typing SUBMIT LIVE</div>
+</div>
+<h4>Tabs</h4>
+<div class="tablewrap"><table>
+<tr><th>Tab</th><th>Use it to</th></tr>
+<tr><td>Overview</td><td>Status, kill switch (trigger, re-arm with note, drill), what is next, §10 go-live conditions, current rollouts.</td></tr>
+<tr><td>Configure</td><td>Edit veto parameters grouped by BRD section; the diff, baseline warnings, approval note and change log. Name the risk owner here.</td></tr>
+<tr><td>Registrations</td><td>Algo ID, broker connection, hosting kind, static IP, whitelist, exchange registration status.</td></tr>
+<tr><td>Phases</td><td>Phase ladder with automatic and manual gates, evidence, exit/entry sign-offs, advance.</td></tr>
+<tr><td>Rollouts</td><td>Create a model version with its metrics, record sessions and weekly reviews, advance, roll back.</td></tr>
+<tr><td>Pipeline</td><td>Signal form with contract lookup; <em>Evaluate</em> is a dry run; live submit shows blockers (registration not ACTIVE, broker not CONNECTED, kill switch, phase below 3, no rollout) and needs a typed confirmation.</td></tr>
+<tr><td>Exits</td><td>Open exit plans; tighten, close, mark closed; run the sweep (dry run or live).</td></tr>
+<tr><td>Contracts &amp; events</td><td>Contract master upload, lot-table seeding, search, event calendar (RBI, Budget, Fed, macro).</td></tr>
+<tr><td>Execution log</td><td>Hash-chained record with filters and chain verification.</td></tr>
+<tr><td>Vetoes</td><td>Catalogue of veto codes V01–V10 and S01–S13.</td></tr>
+</table></div>
+<h4>Daily operation (once live)</h4>
+<ol>
+<li>Schedule <code>manage.py fno_exit_sweep</code> every minute during market hours (use <code>--dry-run</code> until phase 3).</li>
+<li>Run the kill-switch drill on the agreed cadence: <code>manage.py fno_killswitch_drill --operator you@example.com</code>, or from the Overview tab; keep the log.</li>
+<li>Verify the execution-log chain after every session.</li>
+</ol>
+<div class="note stop"><b>Never</b> advance a deployment phase, re-arm a triggered kill switch, or approve a rollout without the named risk owner's sign-off recorded in the tab. External prerequisites before anything live: broker-integrated hosting with a whitelisted static IP, the exchange Algo ID, a licensed option-chain/open-interest feed (the micro gate vetoes without a snapshot), broker basket-margin credentials, and a loaded contract master.</div>
+
+<!-- ============================================================ C -->
+<h2 id="ops-setup">C1. First-time setup <span class="role ops">Operator</span></h2>
+<pre>cd backend
+pip install -r requirements.txt          # or create backend/.venv and install into it
+cp .env.example .env                     # set DJANGO_SECRET_KEY; see C4
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py setup_trdomode          # instruments, default charge schedule, ~6y daily + 7d 1-minute history
+python manage.py load_holidays holidays.csv --replace-year 2026
+python manage.py load_index_universe --index nifty500   # research universe (daily bars only)
+python manage.py ingest_history --workers 2             # history for the research universe
+python manage.py ingest_fundamentals --market IN        # statements for app + research universe
+python manage.py fno_seed                               # only if the Live F&amp;O layer will be used
+python manage.py runserver                              # dev: API + market feed in-process
+cd .. &amp;&amp; npm install &amp;&amp; npm run dev                    # http://localhost:5173, proxies /api to :8000</pre>
+<p>Single-origin mode: <code>npm run build</code>, then <code>python manage.py runserver</code> serves the built site and the API together on port 8000.</p>
+
+<h2 id="ops-data">C2. Market data jobs <span class="role ops">Operator</span></h2>
+<div class="tablewrap"><table>
+<tr><th>Command</th><th>Purpose</th><th>Cadence</th></tr>
+<tr><td><code>run_market_feed [--interval 60] [--eod-after 16:00] [--once]</code></td><td>Prices, resting-order fills, news, provisional daily bars during the day; EOD ingest after 16:00. Runs inside <code>runserver</code> when <code>MARKET_FEED_IN_WEB=true</code>; in production run it as its own process.</td><td>Continuous</td></tr>
+<tr><td><code>ingest_history [--symbols …] [--years N] [--full] [--workers 4]</code></td><td>Daily bars and corporate actions for the app universe, research universe and traded stocks. <code>--full</code> re-downloads the window.</td><td>Daily after 16:00; weekly <code>--full</code> if adjustments look wrong</td></tr>
+<tr><td><code>ingest_intraday [--days 7] [--workers 6]</code></td><td>1-minute bars (Yahoo serves at most 7 days).</td><td>As needed</td></tr>
+<tr><td><code>ingest_news [--days 30]</code></td><td>Headlines for universe and market.</td><td>Feed does it every 15 min; run manually after downtime</td></tr>
+<tr><td><code>ingest_fundamentals [--max-age-days 7] [--symbols …]</code></td><td>Quarterly and annual statements plus P/E and P/B; skips stocks refreshed within the window.</td><td>Daily in the after-close run (cheap when fresh)</td></tr>
+<tr><td><code>load_holidays holidays.csv [--exchange NSE] [--replace-year YYYY]</code></td><td>Session calendar.</td><td>Yearly</td></tr>
+<tr><td><code>load_nse_equities [--file EQUITY_L.csv]</code></td><td>All NSE equities into the instrument master for search.</td><td>Quarterly</td></tr>
+<tr><td><code>load_index_universe --index nifty500</code></td><td>Research universe flag on index constituents.</td><td>On index rebalances</td></tr>
+</table></div>
+<div class="note warn">Yahoo rate limits (HTTP 429) hit when 400+ stocks are downloaded during the day and also stop the live feed. Download history only after the close; the intraday snapshot script deliberately uses stored prices.</div>
+
+<h2 id="ops-daily">C3. After-close daily run <span class="role ops">Operator</span></h2>
+<p>Windows PowerShell, from the repository root. <code>loop.ps1</code> runs intraday snapshots every 30 minutes until 15:30 and the final pass at 16:20; <code>run.ps1</code> is the single pass it calls (after 16:00 it sets <code>PICKS_FULL=1</code>).</p>
+<pre>powershell -ExecutionPolicy Bypass -File scripts\daily-picks\loop.ps1 [-EveryMinutes 30] [-Until 15:30] [-Final 16:20]
+powershell -ExecutionPolicy Bypass -File scripts\daily-picks\run.ps1      # one pass</pre>
+<div class="tablewrap"><table>
+<tr><th>Step</th><th>What runs</th><th>Output</th></tr>
+<tr><td>1/4</td><td><code>ingest_history --workers 2</code> (after-close passes only)</td><td>Final daily bars</td></tr>
+<tr><td>2/4</td><td><code>scripts/daily-picks/export.py</code> via <code>manage.py shell</code></td><td><code>reports/daily-picks/work/dataset.json</code></td></tr>
+<tr><td>3/4</td><td><code>picks.ts</code> bundled with esbuild, run with Node: every browser model on every stock, walk-forward accuracy</td><td><code>work/picks.json</code></td></tr>
+<tr><td>4/4</td><td><code>excel.py</code></td><td><code>reports/daily-picks/TrdoMode-Daily-Picks-&lt;date&gt;.xlsx</code> and <code>history/</code></td></tr>
+<tr><td>5/6</td><td><code>record_predictions</code>, <code>evaluate_predictions</code></td><td>AI Model Monitoring rows</td></tr>
+<tr><td>6/6</td><td><code>ingest_fundamentals --max-age-days 7</code>, <code>forecast_next_session --universe all</code></td><td>Quant Lab → Next session for tomorrow; yesterday's forecasts scored</td></tr>
+</table></div>
+<p>Optional Quant Lab scan to files: <code>manage.py shell -c "exec(open(r'..\scripts\daily-picks\quant_scan.py', encoding='utf-8').read())"</code> with <code>QUANT_SCAN_OUT</code> set (and <code>QUANT_SCAN_USER=none</code> for default risk limits). Also run <code>manage.py evaluate_decisions</code> daily.</p>
+<h4>Checks after the run</h4><ul class="check"><li><code>reports/daily-picks/</code> has today's Excel file.</li><li>The run output ends with "forecasts stored" and a non-zero count; errors equal the number of recent listings with short history.</li><li>Quant Lab → Next session shows today's as-of date.</li></ul>
+
+<h2 id="ops-deploy">C4. Deployment and environment <span class="role ops">Operator</span></h2>
+<div class="tablewrap"><table>
+<tr><th>Variable</th><th>Meaning</th></tr>
+<tr><td><code>DJANGO_SECRET_KEY</code>, <code>DJANGO_DEBUG</code>, <code>DJANGO_ALLOWED_HOSTS</code>, <code>CORS_ALLOWED_ORIGINS</code>, <code>CSRF_TRUSTED_ORIGINS</code></td><td>Core Django and allowed front-end origins. Debug off in production.</td></tr>
+<tr><td><code>DATABASE_URL</code></td><td>Empty = SQLite file (development). Production: PostgreSQL 16 with TimescaleDB.</td></tr>
+<tr><td><code>REDIS_URL</code></td><td>Shared cache and rate-limit counters for multi-process deployments.</td></tr>
+<tr><td><code>MARKET_DATA_SOURCE</code> (<code>yahoo</code> | <code>kite</code>), <code>KITE_API_KEY</code>, <code>KITE_ACCESS_TOKEN</code></td><td>Price source. Yahoo is development-only; Kite needs a daily access token.</td></tr>
+<tr><td><code>HISTORY_YEARS</code>, <code>QUOTE_MAX_AGE_SECONDS</code></td><td>History window (default 6) and staleness threshold (default 90 s).</td></tr>
+<tr><td><code>MARKET_FEED_IN_WEB</code></td><td>true in development; false in production with one <code>run_market_feed</code> process.</td></tr>
+<tr><td><code>PAPER_STARTING_CASH</code></td><td>Starting paper balance.</td></tr>
+</table></div>
+<p>Production: <code>docker compose up -d --build</code> (see <code>docker-compose.yml</code> and <code>backend/README.md</code>). Never commit <code>.env</code>. Back up the database before migrations; the schema has append-only tables (experiments, predictions, F&amp;O execution records) whose history must not be lost.</p>
+
+<h2 id="ops-verify">C5. Verification before a change goes live <span class="role ops">Operator</span></h2>
+<pre>cd backend &amp;&amp; .venv\Scripts\python.exe manage.py test apps      # 128 tests as of 2 Dec 2026
+cd .. &amp;&amp; npx tsc --noEmit &amp;&amp; npm run build                       # type-check and production build
+npm run parity:fixtures                                            # when charge or ledger code changed</pre>
+<ul class="check"><li>Backend suite green, including parity (TS and Python charges identical on 11,000+ generated orders).</li><li>Build green; the F&amp;O page and Quant Lab load after a browser refresh.</li><li>Migrations applied on the target database.</li></ul>
+
+<!-- ============================================================ D -->
+<h2 id="incidents">D. Incident procedures</h2>
+<div class="tablewrap"><table>
+<tr><th>Symptom</th><th>Cause</th><th>Action</th></tr>
+<tr><td>Decisions all WAIT with "Data check failed … history ends …"</td><td>EOD ingest did not run (server off at 16:00) or Yahoo missed sessions</td><td>Run <code>ingest_history --workers 2</code> after 16:00; re-run the scan with Rescan.</td></tr>
+<tr><td>Decisions all WAIT with "Kill switch is on (Risk limits)"</td><td>Account-level kill switch</td><td>Decide deliberately; turn off in Quant Lab → Risk limits. Nobody else should flip it for you.</td></tr>
+<tr><td>HTTP 429 / "Rate limited by Yahoo"</td><td>Too many downloads during the day</td><td>Stop intraday downloads; wait; run history after the close with <code>--workers 2</code>.</td></tr>
+<tr><td>"database is locked" in a command</td><td>SQLite contention with the running feed</td><td>Fundamentals and forecast writes retry automatically; for other commands, re-run or stop the dev server first. Production uses PostgreSQL.</td></tr>
+<tr><td>Forecast run FAILED in the Next session tab</td><td>Exception in the run; see the error text</td><td>Fix, then <em>Compute now</em> or the command; a run stuck RUNNING for 3 hours is marked FAILED automatically.</td></tr>
+<tr><td>"A research/forecast run is already in progress"</td><td>One run per market at a time</td><td>Wait for it to finish; check Research or forecast runs for status.</td></tr>
+<tr><td>Charges on the ticket look wrong</td><td>Schedule outdated</td><td>Settings → Transaction charge rates (user) or Django admin default schedule (admin).</td></tr>
+<tr><td>Broker status not CONNECTED</td><td>Token expired or OAuth not completed</td><td>Reconnect from Broker Accounts; read Last error; for Kite data source refresh <code>KITE_ACCESS_TOKEN</code> daily.</td></tr>
+<tr><td>F&amp;O kill switch TRIGGERED</td><td>Operator or drill</td><td>Do not re-arm without the risk owner's note; verify cancelled orders in the Execution log first.</td></tr>
+<tr><td>Fundamentals block says "No statements stored"</td><td>Stock not yet fetched or source lacks it</td><td><code>ingest_fundamentals --symbols SYMBOL --max-age-days 0</code>.</td></tr>
+</table></div>
+
+<!-- ============================================================ E -->
+<h2 id="rules">E. Simulator and safety rules</h2>
+<ul>
+<li>Market orders fill at the latest stored price (refreshed first if older than 90 s during market hours). Other limit and stop orders rest as OPEN and fill from 1-minute bars; DAY validity.</li>
+<li>MIS orders 09:15–15:20 IST only; pending MIS cancelled and open MIS squared off at 15:20.</li>
+<li>No short selling in the paper engine; no pyramiding by the decision engine.</li>
+<li>Prices are split and bonus adjusted; dividends are not adjusted.</li>
+<li>Every order carries an idempotency key; every state change is appended to the order event log.</li>
+<li>Quant Lab experiments, AI predictions, session forecasts and F&amp;O execution records are never edited or deleted after they are written.</li>
+<li>The decision engine, the next-session forecaster and the daily picks never place orders. Orders are placed only by a person confirming a ticket, or by the Live F&amp;O pipeline after phase 3 with a typed confirmation.</li>
+<li>Accuracy is reported only where it was measured after the fact, always with a sample size and an interval.</li>
+<li>Admins never flip another account's kill switch, approve strategies, or advance F&amp;O phases on their own initiative; each needs the owner's or the risk owner's decision recorded.</li>
+</ul>
+
+<p class="sub" style="margin-top:40px">Document owner: TrdoMode maintainers. Review when a module changes; the module sections cite the code path to check.</p>
+</div>
+</body>
+</html>

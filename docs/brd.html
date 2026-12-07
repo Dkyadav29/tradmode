@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TrdoMode Business Requirements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#f7f8fa; --surface:#fff; --ink:#121826; --ink-2:#4a5263; --muted:#6b7385; --line:#dfe3ea; --accent:#2a78d6; --ai:#6250d6; --up:#13804f; --warn:#a86400; --chip:#eef1f6; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0b1018; --surface:#111823; --ink:#e5e9f0; --ink-2:#b4bccb; --muted:#8b93a3; --line:#222b39; --accent:#3987e5; --ai:#9085e9; --up:#3ec98a; --warn:#e3a33c; --chip:#1a2230; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.6 Inter, system-ui, sans-serif; }
+  .page { max-width:1000px; margin:0 auto; padding:40px 16px 64px; }
+  .kicker { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+  h1 { font-size:30px; line-height:1.2; margin:6px 0 8px; }
+  h2 { font-size:19px; margin:0; }
+  h3 { font-size:16px; margin:28px 0 8px; }
+  h4 { font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:14px 0 4px; }
+  p { margin:6px 0; }
+  .lede { font-size:15.5px; color:var(--ink-2); max-width:780px; }
+  .chip { display:inline-block; background:var(--chip); border:1px solid var(--line); border-radius:999px; padding:1px 9px; font-size:11.5px; color:var(--ink-2); margin:2px 4px 2px 0; }
+  table { width:100%; border-collapse:collapse; margin:6px 0; font-size:13px; background:var(--surface); border:1px solid var(--line); }
+  th,td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:var(--chip); }
+  td.num { font-family:'JetBrains Mono', ui-monospace, monospace; font-size:12px; white-space:nowrap; }
+  a { color:var(--accent); }
+  ul { padding-left:18px; margin:4px 0; } li { margin:2px 0; }
+  header { border-bottom:1px solid var(--line); padding-bottom:18px; margin-bottom:8px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:16px 0; }
+  .stat { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .stat b { display:block; font-size:22px; font-family:'JetBrains Mono', ui-monospace, monospace; }
+  .stat span { font-size:12px; color:var(--muted); }
+  .mod { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:22px 0; }
+  .mod-head { display:flex; flex-wrap:wrap; align-items:center; gap:10px; border-bottom:1px solid var(--line); padding-bottom:10px; }
+  .mod-meta { margin-left:auto; }
+  .code { font-family:'JetBrains Mono', ui-monospace, monospace; font-size:12px; font-weight:600; background:var(--accent); color:#fff; border-radius:5px; padding:2px 7px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .three { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; font-size:13px; }
+  .pri { font-size:11px; font-weight:600; border-radius:4px; padding:1px 6px; white-space:nowrap; }
+  .pri.up { color:var(--up); background:color-mix(in srgb, var(--up) 14%, transparent); }
+  .pri.acc { color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, transparent); }
+  .pri.mut { color:var(--muted); background:var(--chip); }
+  .callout { border-left:3px solid var(--warn); background:var(--surface); padding:10px 14px; border-radius:0 8px 8px 0; margin:14px 0; font-size:13.5px; }
+  footer { margin-top:40px; padding-top:14px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+  @media (max-width:720px) { .two,.three { grid-template-columns:1fr; } .mod-meta { margin-left:0; } h1 { font-size:24px; } .tbl-wrap { overflow-x:auto; } }
+  @media print { body { background:#fff; font-size:11.5px; } .page { max-width:none; padding:0; } .mod { break-inside:auto; } tr, .mod-head { break-inside:avoid; } a { color:var(--ink); text-decoration:none; } }
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <div class="kicker">Business Requirements Document · v0.1 draft · 25 Oct 2026</div>
+  <h1>TrdoMode: business requirements by module</h1>
+  <p class="lede">What the product must do, module by module, for a stock-market platform with paper trading, AI historical analysis and a self-learning coach for Indian equities. Companion to the backend architecture document; build module references (M1–M16) point to its 6-month plan.</p>
+  <span class="chip">Status: draft for review</span><span class="chip">Market: NSE/BSE cash equities</span><span class="chip">Priority: MoSCoW</span>
+</header>
+
+<div class="stats">
+  <div class="stat"><b>19</b><span>modules</span></div>
+  <div class="stat"><b>126</b><span>business requirements</span></div>
+  <div class="stat"><b>100</b><span>Must have</span></div>
+  <div class="stat"><b>22</b><span>Should have</span></div>
+  <div class="stat"><b>4</b><span>Could have</span></div>
+</div>
+
+<h3>1. Purpose and business goals</h3>
+<ul>
+  <li>Help retail traders in India make more disciplined decisions by practising with realistic costs before risking money.</li>
+  <li>Show what historically followed similar setups, honestly, with sample sizes and uncertainty.</li>
+  <li>Help each trader learn from their own decisions through a journal, reviews and a behaviour coach.</li>
+  <li>Offer optional live trading through the user's own broker once compliance is in place.</li>
+</ul>
+
+<h3>2. Stakeholders and user groups</h3>
+<table>
+  <tr><th>Group</th><th>Needs</th></tr>
+  <tr><td>Beginner trader</td><td>Learn safely in paper mode; understand costs and risk; clear explanations.</td></tr>
+  <tr><td>Active trader</td><td>Fast charts, screener, backtests, risk tools, journal, optional live trading.</td></tr>
+  <tr><td>Administrator / support</td><td>Manage users, charge schedules, instruments, feature flags; resolve issues.</td></tr>
+  <tr><td>Compliance officer</td><td>Evidence of licences, consents, audit trail, advice-boundary controls.</td></tr>
+  <tr><td>Product owner / sponsor</td><td>Adoption, retention, cost control, launch on schedule.</td></tr>
+</table>
+
+<h3>3. Module index</h3>
+<div class="tbl-wrap"><table>
+  <tr><th>#</th><th>Module</th><th>Code</th><th>Release</th><th>Build modules</th><th>Requirements</th></tr>
+  <tr><td class="num">1</td><td><a href="#acc">User Access &amp; Accounts</a></td><td class="num">ACC</td><td class="num">P1</td><td class="num">M2</td><td class="num">7 (6 M)</td></tr><tr><td class="num">2</td><td><a href="#dsh">Dashboard</a></td><td class="num">DSH</td><td class="num">P1</td><td class="num">M5</td><td class="num">8 (6 M)</td></tr><tr><td class="num">3</td><td><a href="#mkt">Market Data &amp; Markets</a></td><td class="num">MKT</td><td class="num">P1–P2</td><td class="num">M3, M6</td><td class="num">7 (5 M)</td></tr><tr><td class="num">4</td><td><a href="#scr">Stock Screener</a></td><td class="num">SCR</td><td class="num">P1</td><td class="num">M5, M7</td><td class="num">5 (3 M)</td></tr><tr><td class="num">5</td><td><a href="#cht">Charting</a></td><td class="num">CHT</td><td class="num">P1–P2</td><td class="num">M3, M5, M6</td><td class="num">7 (5 M)</td></tr><tr><td class="num">6</td><td><a href="#trd">Manual Trading (Paper)</a></td><td class="num">TRD</td><td class="num">P1</td><td class="num">M4</td><td class="num">9 (8 M)</td></tr><tr><td class="num">7</td><td><a href="#chg">Charges &amp; Expense Calculator</a></td><td class="num">CHG</td><td class="num">P1</td><td class="num">M4</td><td class="num">6 (5 M)</td></tr><tr><td class="num">8</td><td><a href="#aia">AI Historical Analysis</a></td><td class="num">AIA</td><td class="num">P2</td><td class="num">M7, M10</td><td class="num">8 (6 M)</td></tr><tr><td class="num">9</td><td><a href="#sla">Self-learning AI &amp; Trader Coach</a></td><td class="num">SLA</td><td class="num">P2–P3</td><td class="num">M16</td><td class="num">8 (7 M)</td></tr><tr><td class="num">10</td><td><a href="#prt">Portfolio</a></td><td class="num">PRT</td><td class="num">P1</td><td class="num">M4, M5</td><td class="num">7 (5 M)</td></tr><tr><td class="num">11</td><td><a href="#jrn">Trade Journal &amp; Review</a></td><td class="num">JRN</td><td class="num">P1–P2</td><td class="num">M4, M10</td><td class="num">6 (4 M)</td></tr><tr><td class="num">12</td><td><a href="#nws">News &amp; Market Intelligence</a></td><td class="num">NWS</td><td class="num">P2</td><td class="num">M9</td><td class="num">7 (5 M)</td></tr><tr><td class="num">13</td><td><a href="#bkt">Backtesting</a></td><td class="num">BKT</td><td class="num">P2</td><td class="num">M8</td><td class="num">7 (6 M)</td></tr><tr><td class="num">14</td><td><a href="#rsk">Risk Analysis</a></td><td class="num">RSK</td><td class="num">P2</td><td class="num">M7</td><td class="num">7 (5 M)</td></tr><tr><td class="num">15</td><td><a href="#rpt">Reports</a></td><td class="num">RPT</td><td class="num">P3</td><td class="num">M14</td><td class="num">5 (4 M)</td></tr><tr><td class="num">16</td><td><a href="#set">Settings &amp; Configuration</a></td><td class="num">SET</td><td class="num">P1</td><td class="num">M2, M4</td><td class="num">5 (5 M)</td></tr><tr><td class="num">17</td><td><a href="#ntf">Notifications</a></td><td class="num">NTF</td><td class="num">P2</td><td class="num">M6, M14</td><td class="num">4 (2 M)</td></tr><tr><td class="num">18</td><td><a href="#brk">Live Broker Trading</a></td><td class="num">BRK</td><td class="num">P3</td><td class="num">M11, M12</td><td class="num">7 (7 M)</td></tr><tr><td class="num">19</td><td><a href="#adm">Administration, Compliance &amp; Audit</a></td><td class="num">ADM</td><td class="num">P1–P3</td><td class="num">M1, M12, M13, M14</td><td class="num">6 (6 M)</td></tr>
+</table></div>
+<p style="font-size:12px;color:var(--muted)">Release: P1 = months 1–2, P2 = months 3–4, P3 = months 5–6. Requirement IDs are stable; do not renumber after sign-off.</p>
+
+<div class="callout"><b>Product-wide rules.</b> Paper trading is the default and always labelled. Every price shows its source and timestamp. Historical statistics are never presented as probabilities of future success. No AI or model output can place an order. Outputs stay descriptive and educational unless SEBI investment-adviser or research-analyst registration is obtained.</div>
+
+<h3>4. Module requirements</h3>
+
+<section class="mod" id="acc">
+  <div class="mod-head">
+    <span class="code">ACC</span>
+    <h2>1. User Access &amp; Accounts</h2>
+    <div class="mod-meta"><span class="chip">Release P1</span><span class="chip">Build M2</span><span class="chip">Owner: Product + Backend core</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Let traders create a secure account, sign in safely, and keep their paper-trading data private and persistent across devices.</p><h4>Primary users</h4><p>All traders; administrators</p></div>
+    <div><h4>In scope</h4><ul><li>Sign-up, login, logout, password reset</li><li>Multi-factor authentication</li><li>Paper account with starting cash</li><li>Consent capture and privacy notice</li><li>Account deletion and data export</li></ul><h4>Out of scope</h4><ul><li>Social login in v1</li><li>Joint or family accounts</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">ACC-01</td><td>The system shall let a user register with email and verify the address before first login.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">ACC-02</td><td>The system shall support multi-factor authentication and require it for live-trading features.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">ACC-03</td><td>Each new user shall receive one paper-trading account with a configurable starting cash balance (default ₹10,00,000).</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">ACC-04</td><td>Users shall be able to reset their paper account to the starting state after confirmation.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">ACC-05</td><td>Users shall be able to download their data and request account deletion from Settings.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">ACC-06</td><td>The system shall record the user&#x27;s consent to the privacy notice and, separately, to pooled AI training.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">ACC-07</td><td>Sessions shall expire after inactivity and on password change.</td><td><span class="pri acc">Should</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>One paper account per user in v1.</li><li>Pooled-training consent is optional and off by default.</li><li>Deletion completes within 30 days and is irreversible.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>A user who has not verified email cannot sign in.</li><li>After deletion, the user&#x27;s orders, journal and experiences are no longer retrievable by any API.</li><li>Unauthenticated API calls return 401.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Sign-up completion rate ≥ 70%</li><li>Login success rate ≥ 99%</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="dsh">
+  <div class="mod-head">
+    <span class="code">DSH</span>
+    <h2>2. Dashboard</h2>
+    <div class="mod-meta"><span class="chip">Release P1</span><span class="chip">Build M5</span><span class="chip">Owner: Product + Frontend</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Give traders a one-screen overview of the market, their portfolio and recent research, with quick access to both trading modes.</p><h4>Primary users</h4><p>All traders</p></div>
+    <div><h4>In scope</h4><ul><li>Index summaries (NIFTY 50, SENSEX, NIFTY BANK, NIFTY IT)</li><li>Watchlist</li><li>Top gainers and losers</li><li>Recently viewed stocks</li><li>Portfolio summary and performance</li><li>Active simulated trades</li><li>Recent news</li><li>Saved analysis summaries</li><li>Upcoming results and corporate events</li><li>Quick actions for Manual Trade and AI Analysis</li></ul><h4>Out of scope</h4><ul><li>User-customisable widget layout (later release)</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">DSH-01</td><td>The dashboard shall show major index values with change and a recent trend line.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">DSH-02</td><td>The dashboard shall show the user&#x27;s watchlist with last price and change; users can add or remove stocks.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">DSH-03</td><td>The dashboard shall show portfolio value, cash, day change and overall return.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">DSH-04</td><td>The dashboard shall list top gainers and losers from the covered universe.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">DSH-05</td><td>The dashboard shall show open simulated positions and resting orders.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">DSH-06</td><td>The dashboard shall show the five most recent relevant news items.</td><td><span class="pri acc">Should</span></td></tr><tr><td class="num">DSH-07</td><td>The dashboard shall show upcoming earnings dates for covered stocks when data is available.</td><td><span class="pri acc">Should</span></td></tr><tr><td class="num">DSH-08</td><td>Every price shown shall carry its data source label (live, delayed, cached or demo) and timestamp.</td><td><span class="pri up">Must</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Gainers/losers are computed from the last completed session unless live data is licensed.</li><li>If a widget&#x27;s data fails, only that widget shows an error; the page stays usable.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Dashboard loads in under 2 seconds (p95) on broadband.</li><li>Clicking any stock opens it in the current trading mode with that stock selected.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Daily active users returning to dashboard</li><li>Click-through to trading or analysis ≥ 30% of sessions</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="mkt">
+  <div class="mod-head">
+    <span class="code">MKT</span>
+    <h2>3. Market Data &amp; Markets</h2>
+    <div class="mod-meta"><span class="chip">Release P1–P2</span><span class="chip">Build M3, M6</span><span class="chip">Owner: Backend data</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Provide accurate, licensed, clearly labelled prices and history that every other module relies on.</p><h4>Primary users</h4><p>All traders; all modules</p></div>
+    <div><h4>In scope</h4><ul><li>Instrument master (NSE/BSE equities and indices)</li><li>Historical daily and intraday candles</li><li>Live or delayed quotes (subject to licence)</li><li>Corporate-action adjustment</li><li>Exchange holiday calendar and market status</li><li>Markets page: indices, sector performance, breadth</li></ul><h4>Out of scope</h4><ul><li>Derivatives and currency data in v1</li><li>Level-2 market depth</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">MKT-01</td><td>The system shall maintain an instrument list with symbol, exchange, ISIN, sector and trading status.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">MKT-02</td><td>The system shall provide daily candles for at least 5 years and 1-minute candles for at least 30 sessions.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">MKT-03</td><td>Prices shall be adjusted for splits and bonuses; raw prices shall remain available.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">MKT-04</td><td>The system shall show market status (open, pre-open, closed, holiday) in IST using the official exchange calendar.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">MKT-05</td><td>Every quote shall include source type and an as-of timestamp; stale data shall be flagged.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">MKT-06</td><td>The system shall detect and display trading halts and missing candles.</td><td><span class="pri acc">Should</span></td></tr><tr><td class="num">MKT-07</td><td>The Markets page shall show sector performance for 1 day, 1 month and 1 year.</td><td><span class="pri acc">Should</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Real-time prices are displayed to users only under a valid data-vendor display licence.</li><li>Without that licence, the app shows delayed or end-of-day data and labels it so.</li><li>All timestamps are stored in UTC and displayed in IST.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>20 randomly sampled symbol-days match the vendor&#x27;s data exactly.</li><li>When the feed stops during market hours, a &#x27;stale&#x27; label appears within 60 seconds.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Data freshness ≥ 99.5% of market minutes</li><li>Zero unlicensed real-time displays</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="scr">
+  <div class="mod-head">
+    <span class="code">SCR</span>
+    <h2>4. Stock Screener</h2>
+    <div class="mod-meta"><span class="chip">Release P1</span><span class="chip">Build M5, M7</span><span class="chip">Owner: Product + Backend quant</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Help traders find stocks that match technical and price conditions quickly.</p><h4>Primary users</h4><p>Active traders</p></div>
+    <div><h4>In scope</h4><ul><li>Filters: sector, price, RSI, trend vs SMA 50, volume surge, distance from 52-week high</li><li>Preset screens</li><li>Sortable results</li><li>Jump to trade or analyse</li></ul><h4>Out of scope</h4><ul><li>Fundamental screening in v1</li><li>User-written formula screens</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">SCR-01</td><td>Users shall filter the universe by sector, price range and RSI range.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">SCR-02</td><td>Users shall toggle conditions: above SMA 50, volume ≥ 1.3× average, within 5% of 52-week high.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">SCR-03</td><td>Users shall apply one-click presets (momentum, oversold, near high, volume surge).</td><td><span class="pri acc">Should</span></td></tr><tr><td class="num">SCR-04</td><td>Results shall be sortable by every displayed column.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">SCR-05</td><td>Users shall save named screens.</td><td><span class="pri mut">Could</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Screen metrics use the last completed session.</li><li>The screener is labelled as a technical filter, not a recommendation.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Results update within 500 ms of changing a filter.</li><li>Clearing filters returns the full universe.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Screens run per active user per week</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="cht">
+  <div class="mod-head">
+    <span class="code">CHT</span>
+    <h2>5. Charting</h2>
+    <div class="mod-meta"><span class="chip">Release P1–P2</span><span class="chip">Build M3, M5, M6</span><span class="chip">Owner: Frontend</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Give traders a professional, interactive price chart for analysis and trade planning.</p><h4>Primary users</h4><p>All traders</p></div>
+    <div><h4>In scope</h4><ul><li>Candlesticks and volume</li><li>Timeframes 1D–Max; intervals 1m–1d</li><li>SMA, EMA, RSI, MACD</li><li>Crosshair, magnet, horizontal and trend lines</li><li>Entry/exit markers and order-ticket price lines</li><li>Candle inspection</li></ul><h4>Out of scope</h4><ul><li>Custom indicator scripting</li><li>Multi-chart layouts in v1</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">CHT-01</td><td>The chart shall display candlesticks with volume for the selected timeframe and interval.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">CHT-02</td><td>Unsupported timeframe/interval combinations shall be disabled with an explanation.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">CHT-03</td><td>Users shall toggle SMA, EMA, RSI and MACD; indicators shall use only past data at each point.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">CHT-04</td><td>Clicking a candle shall show date, open, high, low, close, volume and % change.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">CHT-05</td><td>The chart shall show markers for the user&#x27;s past entries and exits and lines for the current ticket&#x27;s entry, stop and target.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">CHT-06</td><td>Users shall draw horizontal and trend lines and clear them.</td><td><span class="pri acc">Should</span></td></tr><tr><td class="num">CHT-07</td><td>Drawings shall persist per user and symbol.</td><td><span class="pri mut">Could</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Intraday times are shown in IST.</li><li>Chart library attribution is displayed as its licence requires.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Switching symbol or timeframe redraws in under 300 ms with cached data.</li><li>Indicator values match a reference implementation to 2 decimals.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Chart interactions per session</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="trd">
+  <div class="mod-head">
+    <span class="code">TRD</span>
+    <h2>6. Manual Trading (Paper)</h2>
+    <div class="mod-meta"><span class="chip">Release P1</span><span class="chip">Build M4</span><span class="chip">Owner: Backend core + Frontend</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Let traders plan and record simulated trades with realistic costs, without any real order reaching an exchange.</p><h4>Primary users</h4><p>All traders</p></div>
+    <div><h4>In scope</h4><ul><li>Buy/Sell; Market, Limit, Stop-loss orders; Delivery and Intraday</li><li>Quantity, price, stop-loss, target, rationale</li><li>Live cost, risk-reward and P&amp;L estimates</li><li>Confirmation step</li><li>Order book with cancel</li><li>Fill simulation</li></ul><h4>Out of scope</h4><ul><li>Short selling in v1</li><li>Bracket/cover/GTT orders in v1</li><li>Real order routing (see BRK)</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">TRD-01</td><td>The ticket shall support Buy and Sell with Market, Limit and Stop-loss order types and Delivery/Intraday products.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">TRD-02</td><td>The ticket shall validate quantity (whole shares), price tick size (₹0.05) and stop/target direction.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">TRD-03</td><td>Before submission the ticket shall show order value, itemised charges, total cost, available cash, breakeven, P&amp;L at target and at stop, risk-reward and risk as % of equity.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">TRD-04</td><td>Every order shall require a confirmation step that states it is a paper-trading simulation.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">TRD-05</td><td>Confirmed orders shall update the portfolio and journal immediately and show status, timestamp, quantity, execution price and charges.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">TRD-06</td><td>Marketable orders shall fill at the current price; non-marketable orders shall rest and fill when price crosses (with live data).</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">TRD-07</td><td>Users shall cancel resting orders.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">TRD-08</td><td>Sells exceeding the held quantity shall be rejected with a clear reason.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">TRD-09</td><td>Configurable slippage shall apply to simulated fills.</td><td><span class="pri acc">Should</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Paper and live modes are always visually distinct.</li><li>Orders are idempotent: retrying a submission never creates duplicates.</li><li>Insufficient simulated cash rejects a buy.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>A confirmed buy appears in Portfolio and Journal within 1 second.</li><li>A sell above holdings is rejected with the maximum sellable quantity shown.</li><li>Charges on the confirmation match the Charges module to the paisa.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Simulated orders per active user</li><li>Share of orders with stop-loss set ≥ 60%</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="chg">
+  <div class="mod-head">
+    <span class="code">CHG</span>
+    <h2>7. Charges &amp; Expense Calculator</h2>
+    <div class="mod-meta"><span class="chip">Release P1</span><span class="chip">Build M4</span><span class="chip">Owner: Backend core + Compliance</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Show the true cost of a trade with every statutory and broker charge itemised, using transparent, configurable rates.</p><h4>Primary users</h4><p>All traders; administrators (rate maintenance)</p></div>
+    <div><h4>In scope</h4><ul><li>Brokerage, exchange transaction charges, STT, GST, SEBI fees, stamp duty, DP charges</li><li>Delivery and intraday; NSE and BSE</li><li>Multi-leg calculator with multiple entries and partial exits</li><li>Versioned rate schedules</li></ul><h4>Out of scope</h4><ul><li>Income-tax computation and filing</li><li>F&amp;O charge schedules in v1</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">CHG-01</td><td>The system shall calculate each charge as a separate line for buy and sell legs.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">CHG-02</td><td>Rates shall be stored as versioned schedules with an effective date, source note and reviewer.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">CHG-03</td><td>The calculator shall handle several entries and partial exits using weighted-average cost.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">CHG-04</td><td>Realised P&amp;L shall be net of sell charges and the proportional share of buy charges.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">CHG-05</td><td>All charge figures shall be labelled as estimates until validated against the broker&#x27;s contract note.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">CHG-06</td><td>Administrators shall update rates without a code release.</td><td><span class="pri acc">Should</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Charges round to 2 decimals per line.</li><li>GST applies to brokerage, exchange charges and SEBI fees.</li><li>Stamp duty applies to the buy side only; DP charges to delivery sells only.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Calculator results equal reference spreadsheet values for 50 test cases.</li><li>Changing a schedule affects only orders after its effective date.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Charge estimate deviation from contract notes &lt; 0.5% (live mode)</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="aia">
+  <div class="mod-head">
+    <span class="code">AIA</span>
+    <h2>8. AI Historical Analysis</h2>
+    <div class="mod-meta"><span class="chip">Release P2</span><span class="chip">Build M7, M10</span><span class="chip">Owner: Backend quant + AI</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Help traders see how similar past setups in the same stock played out, with honest statistics and no predictions presented as certainty.</p><h4>Primary users</h4><p>All traders</p></div>
+    <div><h4>In scope</h4><ul><li>Inputs: stock, buy date/time, price, quantity or amount, holding period, comparison period, benchmark, exit rule</li><li>Nearest-neighbour matching of past setups</li><li>Outcome statistics and distribution</li><li>Match detail: chart, forward returns, news, reasons</li><li>AI explanation of results</li><li>Insufficient-data state</li></ul><h4>Out of scope</h4><ul><li>Cross-stock matching in v1</li><li>Automated trade signals</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">AIA-01</td><td>Users shall enter the proposed trade and get results that update when any input changes.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">AIA-02</td><td>Matching shall use only data available at the buy date; candidate outcomes must end before it.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">AIA-03</td><td>Results shall show median and mean return, positive and negative frequency, best and worst, drawdown statistics, benchmark comparison, sample size and an uncertainty interval.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">AIA-04</td><td>Frequencies shall be worded as past observations, never as probabilities of future success.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">AIA-05</td><td>If fewer than 5 qualifying matches exist, the module shall show an insufficient-data message and no statistics.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">AIA-06</td><td>Users shall open any match to see its chart, 1/5/10/20/60-session returns, MFE, MAE, drawdown, news and why it matched.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">AIA-07</td><td>An AI explanation shall summarise the computed results without adding numbers or advice.</td><td><span class="pri acc">Should</span></td></tr><tr><td class="num">AIA-08</td><td>Users shall attach an analysis to their next order as journal context.</td><td><span class="pri acc">Should</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Results always display sample size, date range and bias notes.</li><li>Outcome money values include estimated round-trip charges.</li><li>The model method is described on the page.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Look-ahead test suite passes.</li><li>Analysis completes in under 1.5 s for a 5-year comparison period.</li><li>AI explanations contain zero numbers absent from the input on the eval set.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Analyses run per active user</li><li>Share of trades with attached analysis</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="sla">
+  <div class="mod-head">
+    <span class="code">SLA</span>
+    <h2>9. Self-learning AI &amp; Trader Coach</h2>
+    <div class="mod-meta"><span class="chip">Release P2–P3</span><span class="chip">Build M16</span><span class="chip">Owner: ML + AI engineering</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Make the product improve with use: remember each trader&#x27;s experiences, learn from outcomes, and point out recurring behaviour patterns.</p><h4>Primary users</h4><p>All traders (memory, coach); product team (models)</p></div>
+    <div><h4>In scope</h4><ul><li>Experience memory per trader</li><li>Similar past trades in analysis and reviews</li><li>Weekly-retrained similarity and outcome models</li><li>Behaviour coach and weekly insights</li><li>Feedback on every AI output</li><li>Model registry, shadow testing, rollback</li></ul><h4>Out of scope</h4><ul><li>Retraining Claude&#x27;s weights</li><li>Autonomous or automatic trading</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">SLA-01</td><td>Each closed trade shall create an experience record with setup features, decision, thesis, outcome, behaviour tags and lesson.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">SLA-02</td><td>Analysis and review screens shall show the trader&#x27;s most similar past trades and lessons.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">SLA-03</td><td>The behaviour coach shall detect patterns such as moving stops, early exits, trading soon after a loss and oversizing, once enough trades exist.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">SLA-04</td><td>Every AI output shall offer a rating and optional correction.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">SLA-05</td><td>Learned models shall be trained walk-forward, compared with a baseline, run in shadow before promotion, and be reversible.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">SLA-06</td><td>Pooled training shall use only data from users who opted in.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">SLA-07</td><td>A weekly insights page shall summarise strengths, repeated mistakes and charges paid.</td><td><span class="pri acc">Should</span></td></tr><tr><td class="num">SLA-08</td><td>Model-based return ranges shall stay hidden until legal approval is recorded.</td><td><span class="pri up">Must</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>A trader&#x27;s memory is visible only to that trader.</li><li>Trades placed after viewing a model output are excluded or down-weighted in training.</li><li>No model output can place an order.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Outcome-model 80% interval contains 75–85% of real outcomes out-of-sample.</li><li>Deleting a user removes their experiences before the next retrain.</li><li>Coach insights rated useful ≥ 70%.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Repeat-mistake rate per trader over time</li><li>AI output rating</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="prt">
+  <div class="mod-head">
+    <span class="code">PRT</span>
+    <h2>10. Portfolio</h2>
+    <div class="mod-meta"><span class="chip">Release P1</span><span class="chip">Build M4, M5</span><span class="chip">Owner: Backend core + Frontend</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Show traders exactly what they hold, what it&#x27;s worth and how they&#x27;ve performed after costs.</p><h4>Primary users</h4><p>All traders</p></div>
+    <div><h4>In scope</h4><ul><li>Value, cash, invested, realised and unrealised P&amp;L, charges, daily and overall return</li><li>Allocation by stock and sector</li><li>Holdings, open positions, closed positions, transactions</li><li>Performance vs benchmark</li><li>Holding detail</li></ul><h4>Out of scope</h4><ul><li>Importing external broker holdings in v1</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">PRT-01</td><td>The portfolio shall show total value, cash, invested capital, realised and unrealised P&amp;L, total charges, daily and overall return.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">PRT-02</td><td>Holdings shall use weighted-average cost per stock and product.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">PRT-03</td><td>Users shall view holdings, open intraday positions, resting orders, closed positions and all transactions.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">PRT-04</td><td>Transactions shall be filterable by date, stock, order type and profit/loss, and sortable.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">PRT-05</td><td>A holding detail shall show purchase history, average cost, marked value, charges and return.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">PRT-06</td><td>A performance chart shall compare the portfolio with NIFTY 50 over selectable ranges.</td><td><span class="pri acc">Should</span></td></tr><tr><td class="num">PRT-07</td><td>Allocation shall be shown by sector and by stock, including cash.</td><td><span class="pri acc">Should</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Holdings are marked at the latest available price with its source label.</li><li>Unrealised P&amp;L is shown before exit charges and labelled so.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Portfolio totals reconcile exactly with the order ledger.</li><li>Partial exit leaves correct average cost and remaining buy charges.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Portfolio page visits per user per week</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="jrn">
+  <div class="mod-head">
+    <span class="code">JRN</span>
+    <h2>11. Trade Journal &amp; Review</h2>
+    <div class="mod-meta"><span class="chip">Release P1–P2</span><span class="chip">Build M4, M10</span><span class="chip">Owner: Product + Frontend</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Help traders learn from each decision by recording the thesis and comparing it with what actually happened.</p><h4>Primary users</h4><p>All traders</p></div>
+    <div><h4>In scope</h4><ul><li>Journal entry per order with rationale, stop, target, risk, analysis used, news available</li><li>Outcome: realised or marked P&amp;L, MFE/MAE, stop/target hit</li><li>Editable lessons learned</li><li>Review screen comparing thesis and outcome</li><li>AI-drafted lesson (editable)</li></ul><h4>Out of scope</h4><ul><li>Sharing journals publicly in v1</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">JRN-01</td><td>Every order shall create a journal entry capturing rationale, stop, target, charges, attached analysis and news available at decision time.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">JRN-02</td><td>The review screen shall show the original plan beside the outcome, including whether stop or target was touched first.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">JRN-03</td><td>Users shall edit rationale and lessons and save them.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">JRN-04</td><td>The journal shall be searchable and filterable by stock, side and outcome status.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">JRN-05</td><td>The AI shall draft a lesson from the trade data for the user to approve or edit.</td><td><span class="pri acc">Should</span></td></tr><tr><td class="num">JRN-06</td><td>Users shall export the journal to CSV.</td><td><span class="pri acc">Should</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>News shown as &#x27;available at decision time&#x27; must have been published before the order.</li><li>Reviews describe calculations; they do not judge decisions as right or wrong.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Each executed order has exactly one journal entry.</li><li>Edited lessons persist across devices.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Share of trades with rationale ≥ 50%</li><li>Share of closed trades with lessons ≥ 30%</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="nws">
+  <div class="mod-head">
+    <span class="code">NWS</span>
+    <h2>12. News &amp; Market Intelligence</h2>
+    <div class="mod-meta"><span class="chip">Release P2</span><span class="chip">Build M9</span><span class="chip">Owner: Backend + AI</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Show relevant, licensed company and market news with factual summaries and the measured price behaviour around it, without implying cause.</p><h4>Primary users</h4><p>All traders</p></div>
+    <div><h4>In scope</h4><ul><li>Company announcements, results, management, M&amp;A, launches, regulatory, policy, sector, global, institutional</li><li>Headline, source, time, ticker, category, sentiment, summary, link, measured move</li><li>Filters and timeline beside the chart</li></ul><h4>Out of scope</h4><ul><li>Full article text unless licensed</li><li>Social media sentiment in v1</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">NWS-01</td><td>The system shall ingest news and exchange filings only from licensed sources.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">NWS-02</td><td>Each item shall be tagged with tickers, category and sentiment, and given a short factual summary.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">NWS-03</td><td>Each item shall be mapped to the first session the market could react; after-close items map to the next session.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">NWS-04</td><td>The system shall show the price move on that session scaled by recent volatility and state that timing is not causation.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">NWS-05</td><td>Users shall filter by stock, category, sentiment, date range and text.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">NWS-06</td><td>A chart shall show news markers on the dates of filtered items.</td><td><span class="pri acc">Should</span></td></tr><tr><td class="num">NWS-07</td><td>New items shall appear within 2 minutes of publication.</td><td><span class="pri acc">Should</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Every item links to its original source.</li><li>AI tagging accuracy is monitored on a labelled set.</li><li>No article is presented as the confirmed cause of a price move.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Category accuracy ≥ 90% and sentiment ≥ 85% on the eval set.</li><li>No unlicensed source appears in the feed.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>News items viewed per session</li><li>Tagging accuracy</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="bkt">
+  <div class="mod-head">
+    <span class="code">BKT</span>
+    <h2>13. Backtesting</h2>
+    <div class="mod-meta"><span class="chip">Release P2</span><span class="chip">Build M8</span><span class="chip">Owner: Backend quant</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Let traders test rule-based strategies on history with realistic costs and protection against misleading results.</p><h4>Primary users</h4><p>Active traders</p></div>
+    <div><h4>In scope</h4><ul><li>Stock universe, strategy type, entry/exit rules, stop/target, position size, date range, capital, costs, slippage, benchmark</li><li>Equity curve vs benchmark</li><li>Metrics: return, CAGR, win rate, profit factor, drawdown, average win/loss, trade count, gross vs net</li><li>In-sample vs out-of-sample split</li><li>Trade list</li></ul><h4>Out of scope</h4><ul><li>Custom code strategies in v1</li><li>Portfolio optimisation</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">BKT-01</td><td>Users shall configure strategy, parameters, universe, dates, capital, sizing, costs and slippage.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">BKT-02</td><td>Signals shall use data up to the close of a session and fill at the next open.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">BKT-03</td><td>Results shall show net and gross return, CAGR, win rate, profit factor, max drawdown, average win and loss, and trade count.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">BKT-04</td><td>Results shall compare the strategy with a benchmark on the same capital.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">BKT-05</td><td>Users shall reserve a share of the period as out-of-sample and see both periods&#x27; metrics.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">BKT-06</td><td>Long backtests shall run as background jobs with progress shown.</td><td><span class="pri acc">Should</span></td></tr><tr><td class="num">BKT-07</td><td>Results shall carry a statement that past or simulated performance does not guarantee future returns.</td><td><span class="pri up">Must</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>The universe includes delisted stocks to avoid survivorship bias.</li><li>Costs use the active charge schedule.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Backtest results match a reference implementation on the same data.</li><li>5-stock, 5-year test completes in under 20 seconds.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Backtests per active trader</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="rsk">
+  <div class="mod-head">
+    <span class="code">RSK</span>
+    <h2>14. Risk Analysis</h2>
+    <div class="mod-meta"><span class="chip">Release P2</span><span class="chip">Build M7</span><span class="chip">Owner: Backend quant</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Make portfolio risk visible: concentration, volatility, drawdown, stop-loss exposure and sensitivity to market falls.</p><h4>Primary users</h4><p>All traders</p></div>
+    <div><h4>In scope</h4><ul><li>Position and sector concentration</li><li>Volatility, beta, historical drawdown</li><li>Stop-loss exposure and risk per trade</li><li>Correlation matrix</li><li>Position-sizing calculator</li><li>Market-decline scenarios</li><li>Configurable thresholds and warnings</li></ul><h4>Out of scope</h4><ul><li>Value-at-risk models in v1</li><li>Options Greeks</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">RSK-01</td><td>The system shall show exposure by stock and by sector against user thresholds.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">RSK-02</td><td>The system shall show portfolio volatility, weighted beta and historical maximum drawdown.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">RSK-03</td><td>The system shall list each holding&#x27;s stop-loss, loss to stop and risk as % of equity, flagging breached or missing stops.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">RSK-04</td><td>Users shall size a position from entry, stop and risk percentage.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">RSK-05</td><td>The system shall estimate portfolio change for market falls of 5%, 10%, 20% and 30%.</td><td><span class="pri acc">Should</span></td></tr><tr><td class="num">RSK-06</td><td>Users shall configure risk thresholds; breaches shall raise warnings.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">RSK-07</td><td>A correlation matrix of holdings shall be shown.</td><td><span class="pri acc">Should</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Risk figures are labelled as descriptive statistics of past data, not predictions.</li><li>Thresholds default to: position 25%, sector 40%, risk per trade 2%, drawdown 15%.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Warnings appear immediately when a threshold is crossed.</li><li>Position-size output matches manual calculation.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Share of users with all holdings under thresholds</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="rpt">
+  <div class="mod-head">
+    <span class="code">RPT</span>
+    <h2>15. Reports</h2>
+    <div class="mod-meta"><span class="chip">Release P3</span><span class="chip">Build M14</span><span class="chip">Owner: Backend + Frontend</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Give traders downloadable records of performance, trades and charges.</p><h4>Primary users</h4><p>All traders</p></div>
+    <div><h4>In scope</h4><ul><li>Performance summary</li><li>Monthly realised P&amp;L</li><li>Charges by type</li><li>P&amp;L by stock</li><li>CSV export of trades and holdings</li><li>Print-friendly layout</li></ul><h4>Out of scope</h4><ul><li>Tax computation or tax filing statements</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">RPT-01</td><td>Users shall view realised net P&amp;L by month and P&amp;L by stock.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">RPT-02</td><td>Users shall view total charges by type and as a share of turnover.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">RPT-03</td><td>Users shall export trades and holdings to CSV.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">RPT-04</td><td>Reports shall state that they are simulated (paper) or broker-reconciled (live) and are not tax documents.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">RPT-05</td><td>Users shall schedule a monthly emailed summary.</td><td><span class="pri mut">Could</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Report figures reconcile with Portfolio and Journal.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>CSV opens correctly in Excel with Indian number formatting preserved as numbers.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Reports exported per month</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="set">
+  <div class="mod-head">
+    <span class="code">SET</span>
+    <h2>16. Settings &amp; Configuration</h2>
+    <div class="mod-meta"><span class="chip">Release P1</span><span class="chip">Build M2, M4</span><span class="chip">Owner: Product</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Let users control appearance, risk limits and data/AI preferences, and let administrators maintain charge schedules.</p><h4>Primary users</h4><p>All traders; administrators</p></div>
+    <div><h4>In scope</h4><ul><li>Theme (dark/light)</li><li>Risk thresholds</li><li>Charge profile selection</li><li>Data-source information</li><li>Privacy and AI consent</li><li>Reset paper account</li></ul><h4>Out of scope</h4><ul><li>Per-user custom charge rates in live mode (taken from broker)</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">SET-01</td><td>Users shall switch between dark and light themes; the choice persists.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">SET-02</td><td>Users shall edit risk thresholds with validation.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">SET-03</td><td>Users shall see which data sources are used and whether data is live, delayed, cached or demo.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">SET-04</td><td>Users shall change AI-training consent at any time.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">SET-05</td><td>Administrators shall edit charge schedules with validation, preview and audit trail.</td><td><span class="pri up">Must</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Invalid values (e.g. negative rates) are rejected with a message.</li><li>Every admin change is logged with user and time.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>A saved setting applies on all the user&#x27;s devices at next load.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Settings-related support tickets</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="ntf">
+  <div class="mod-head">
+    <span class="code">NTF</span>
+    <h2>17. Notifications</h2>
+    <div class="mod-meta"><span class="chip">Release P2</span><span class="chip">Build M6, M14</span><span class="chip">Owner: Backend + Frontend</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Keep traders informed about their orders, risk breaches, scheduled events and system status.</p><h4>Primary users</h4><p>All traders</p></div>
+    <div><h4>In scope</h4><ul><li>In-app notifications</li><li>Order executed/rejected/cancelled</li><li>Risk threshold breaches</li><li>Upcoming results for watchlist stocks</li><li>Data-feed status</li></ul><h4>Out of scope</h4><ul><li>SMS and WhatsApp in v1</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">NTF-01</td><td>Users shall receive in-app notifications for order status changes.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">NTF-02</td><td>Users shall receive a notification when a risk threshold is breached.</td><td><span class="pri acc">Should</span></td></tr><tr><td class="num">NTF-03</td><td>Users shall mark notifications read and clear them.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">NTF-04</td><td>Users shall opt in to email notifications per category.</td><td><span class="pri mut">Could</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Notifications never contain recommendations to buy or sell.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Order notifications arrive within 2 seconds of the status change.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Notification open rate</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="brk">
+  <div class="mod-head">
+    <span class="code">BRK</span>
+    <h2>18. Live Broker Trading</h2>
+    <div class="mod-meta"><span class="chip">Release P3</span><span class="chip">Build M11, M12</span><span class="chip">Owner: Backend core + Compliance</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Optionally let traders route their own orders to their broker, with strict compliance and risk controls.</p><h4>Primary users</h4><p>Opted-in traders with a supported broker</p></div>
+    <div><h4>In scope</h4><ul><li>Broker account linking via broker login</li><li>Place, modify, cancel orders</li><li>Order updates and reconciliation</li><li>Kill-switch and daily limits</li><li>Separate live-mode confirmation</li></ul><h4>Out of scope</h4><ul><li>Automated strategy execution in v1</li><li>Multiple brokers at launch (one first)</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">BRK-01</td><td>Users shall link a supported broker account through the broker&#x27;s own login.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">BRK-02</td><td>Live orders shall originate only from registered apps and whitelisted static IPs as required by SEBI&#x27;s retail algo/API framework.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">BRK-03</td><td>Every live order shall require explicit confirmation in a visually distinct live mode.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">BRK-04</td><td>Users and administrators shall be able to stop all live trading instantly (kill-switch).</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">BRK-05</td><td>Daily loss and position limits shall be enforced server-side.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">BRK-06</td><td>Positions and orders shall reconcile with the broker daily.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">BRK-07</td><td>Broker access tokens shall be encrypted and expire daily.</td><td><span class="pri up">Must</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Live trading launches only after broker and legal sign-off.</li><li>No AI or model output can submit an order.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Broker certification passed.</li><li>Kill-switch blocks new orders within 1 second.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Order rejection rate</li><li>Reconciliation breaks (target 0)</li></ul></div>
+  </div>
+</section>
+<section class="mod" id="adm">
+  <div class="mod-head">
+    <span class="code">ADM</span>
+    <h2>19. Administration, Compliance &amp; Audit</h2>
+    <div class="mod-meta"><span class="chip">Release P1–P3</span><span class="chip">Build M1, M12, M13, M14</span><span class="chip">Owner: Product + Compliance + DevOps</span></div>
+  </div>
+  <div class="two">
+    <div><h4>Business objective</h4><p>Give the operating team control, visibility and evidence needed to run the service safely and compliantly.</p><h4>Primary users</h4><p>Administrators, compliance officer, support</p></div>
+    <div><h4>In scope</h4><ul><li>Admin console: users, instruments, charge schedules, feature flags, model promotion</li><li>Audit log</li><li>Data-licence and consent records</li><li>Monitoring and alerts</li><li>Security controls</li></ul><h4>Out of scope</h4><ul><li>Public API for third parties in v1</li></ul></div>
+  </div>
+  <h4>Business requirements</h4>
+  <table><tr><th style="width:84px">ID</th><th>Requirement</th><th style="width:72px">Priority</th></tr><tr><td class="num">ADM-01</td><td>The system shall keep an immutable audit log of orders, settings changes, admin actions and model promotions.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">ADM-02</td><td>Administrators shall manage feature flags, including hiding AI features pending legal approval.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">ADM-03</td><td>The system shall enforce role-based access to admin functions.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">ADM-04</td><td>The system shall store records of data-vendor licences and user consents.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">ADM-05</td><td>All third-party credentials shall be held server-side in a secrets manager.</td><td><span class="pri up">Must</span></td></tr><tr><td class="num">ADM-06</td><td>Monitoring shall alert on stale data, error rates, AI spend and model drift.</td><td><span class="pri up">Must</span></td></tr></table>
+  <div class="three">
+    <div><h4>Business rules</h4><ul><li>Production data access requires approval and is logged.</li><li>Servers for live trading are hosted in India.</li></ul></div>
+    <div><h4>Acceptance criteria</h4><ul><li>Penetration test shows no open high or critical findings.</li><li>Audit records cannot be altered by any user role.</li></ul></div>
+    <div><h4>Success measures (KPIs)</h4><ul><li>Mean time to detect incidents</li><li>Audit findings (target 0)</li></ul></div>
+  </div>
+</section>
+
+<h3>5. Non-functional requirements (all modules)</h3>
+<table>
+  <tr><th>ID</th><th>Requirement</th><th>Priority</th></tr>
+  <tr><td class="num">NFR-01</td><td>Page loads in under 2 s (p95); API responses under 300 ms (p95) excluding analysis, backtests and AI.</td><td><span class="pri up">Must</span></td></tr>
+  <tr><td class="num">NFR-02</td><td>Availability 99.5% during market hours (09:00–16:00 IST, trading days).</td><td><span class="pri up">Must</span></td></tr>
+  <tr><td class="num">NFR-03</td><td>Data encrypted in transit (TLS 1.2+) and at rest; secrets only server-side.</td><td><span class="pri up">Must</span></td></tr>
+  <tr><td class="num">NFR-04</td><td>Compliance with the Digital Personal Data Protection Act: consent, purpose limitation, deletion, breach reporting.</td><td><span class="pri up">Must</span></td></tr>
+  <tr><td class="num">NFR-05</td><td>Responsive layout from 360 px phones to wide desktops; dark and light themes.</td><td><span class="pri up">Must</span></td></tr>
+  <tr><td class="num">NFR-06</td><td>Accessibility: keyboard navigation, labelled form fields, colour never the only signal (WCAG 2.1 AA target).</td><td><span class="pri acc">Should</span></td></tr>
+  <tr><td class="num">NFR-07</td><td>Supports 5,000 concurrent users and 1,000 live-price subscribers at market open.</td><td><span class="pri up">Must</span></td></tr>
+  <tr><td class="num">NFR-08</td><td>Live-trading servers hosted in India; static outbound IP for broker APIs.</td><td><span class="pri up">Must</span></td></tr>
+  <tr><td class="num">NFR-09</td><td>Daily backups with point-in-time restore; recovery within 4 hours.</td><td><span class="pri up">Must</span></td></tr>
+  <tr><td class="num">NFR-10</td><td>All AI calls logged with model, tokens, cost and outcome; monthly spend alerts.</td><td><span class="pri up">Must</span></td></tr>
+</table>
+
+<h3>6. Assumptions, constraints and dependencies</h3>
+<ul>
+  <li><b>Data licence:</b> real-time prices for users require a licensed vendor; until signed, the product uses delayed or end-of-day data.</li>
+  <li><b>Regulation:</b> live API trading follows SEBI's retail algo framework (in force from 1 April 2026) through the partner broker; details to be confirmed with the broker and official circulars.</li>
+  <li><b>Advice boundary:</b> legal opinion is needed before showing model-based return ranges for specific stocks.</li>
+  <li><b>AI:</b> Claude (Anthropic) is used for language tasks; its weights are not retrained on user data. Learning uses the product's own models and memory.</li>
+  <li><b>Charges:</b> statutory and broker rates change; schedules are maintained by an administrator and labelled as estimates.</li>
+</ul>
+
+<h3>7. Risks</h3>
+<table>
+  <tr><th>Risk</th><th>Business impact</th><th>Response</th></tr>
+  <tr><td>Data-vendor contract delayed</td><td>No live prices at launch</td><td>Launch with delayed data and clear labels.</td></tr>
+  <tr><td>Users treat historical statistics as predictions</td><td>Poor decisions, regulatory exposure</td><td>Wording rules, sample sizes, uncertainty, education prompts.</td></tr>
+  <tr><td>Live trading approval delayed</td><td>Feature slips</td><td>Paper-only launch; live as a later release.</td></tr>
+  <tr><td>Learned models underperform baseline</td><td>Weak AI value</td><td>Ship memory and coach first; models stay in shadow until they pass.</td></tr>
+</table>
+
+<h3>8. Glossary</h3>
+<table>
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td>Paper trading</td><td>Simulated orders with no real money and no exchange connection.</td></tr>
+  <tr><td>CNC / MIS</td><td>Delivery (held overnight) / Intraday (closed the same day) product types.</td></tr>
+  <tr><td>STT</td><td>Securities Transaction Tax.</td></tr>
+  <tr><td>MFE / MAE</td><td>Maximum favourable / adverse excursion: the best and worst price move during a trade.</td></tr>
+  <tr><td>Look-ahead bias</td><td>Using information that was not available at decision time.</td></tr>
+  <tr><td>Walk-forward</td><td>Training on past data and testing on the next unseen period, repeatedly.</td></tr>
+  <tr><td>MoSCoW</td><td>Must, Should, Could (and Won't) prioritisation.</td></tr>
+</table>
+
+<h3>9. Approval</h3>
+<table>
+  <tr><th>Role</th><th>Name</th><th>Decision</th><th>Date</th></tr>
+  <tr><td>Product sponsor</td><td></td><td></td><td></td></tr>
+  <tr><td>Product owner</td><td></td><td></td><td></td></tr>
+  <tr><td>Engineering lead</td><td></td><td></td><td></td></tr>
+  <tr><td>Compliance / legal</td><td></td><td></td><td></td></tr>
+</table>
+
+<footer>TrdoMode BRD v0.1 · 25 Oct 2026 · Draft for review. Not legal or investment advice.</footer>
+</div>
+</body>
+</html>

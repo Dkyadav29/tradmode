@@ -1,0 +1,16 @@
+Django>=5.2,<6.0
+djangorestframework>=3.15
+djangorestframework-simplejwt>=5.3
+django-cors-headers>=4.4
+whitenoise>=6.6
+python-dotenv>=1.0
+requests>=2.31
+websocket-client>=1.7
+tzdata>=2024.1
+psycopg2-binary>=2.9
+cryptography>=42.0
+openpyxl>=3.1
+# Production server (Linux containers). On Windows use `python manage.py runserver` or waitress.
+gunicorn>=22.0; sys_platform != "win32"
+# Optional: shared cache / rate-limit counters across processes when REDIS_URL is set.
+redis>=5.0

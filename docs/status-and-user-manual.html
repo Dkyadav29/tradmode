@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrdoMode Status & Manual</title>
+<style>
+  :root {
+    --bg: #f7f8fa; --surface: #ffffff; --ink: #121826; --ink-2: #4a5263; --muted: #6b7385;
+    --line: #dfe3ea; --accent: #2a78d6; --ai: #6250d6; --up: #13804f; --warn: #a86400; --down: #c33c3b;
+    --chip: #eef1f6; --code: #f1f3f7; --on-accent: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1018; --surface: #111823; --ink: #e5e9f0; --ink-2: #b4bccb; --muted: #8b93a3;
+      --line: #263042; --accent: #3987e5; --ai: #9085e9; --up: #3ec98a; --warn: #e3a33c; --down: #e66767;
+      --chip: #1a2230; --code: #161e2a; --on-accent: #ffffff;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1018; --surface: #111823; --ink: #e5e9f0; --ink-2: #b4bccb; --muted: #8b93a3;
+    --line: #263042; --accent: #3987e5; --ai: #9085e9; --up: #3ec98a; --warn: #e3a33c; --down: #e66767;
+    --chip: #1a2230; --code: #161e2a; --on-accent: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.6 Inter, system-ui, sans-serif; }
+  .page { max-width: 980px; margin: 0 auto; padding: 40px 16px 64px; }
+  header.cover { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 28px; }
+  .kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 8px; letter-spacing: -.01em; }
+  h2 { font-size: 20px; margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 26px 0 6px; }
+  h4 { font-size: 13.5px; margin: 14px 0 4px; }
+  p { margin: 8px 0; }
+  .lede { font-size: 15.5px; color: var(--ink-2); max-width: 760px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 12px; color: var(--ink-2); }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card p { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .big { font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tw { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 6px; font-size: 13px; background: var(--surface); border: 1px solid var(--line); }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--chip); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  code, kbd { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  kbd { border: 1px solid var(--line); }
+  .callout { border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 14px 0; font-size: 13.5px; }
+  .callout.warn { border-color: var(--warn); }
+  .callout strong { display: block; margin-bottom: 2px; }
+  .st { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 1px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid; }
+  .done { color: var(--up); border-color: var(--up); }
+  .most { color: var(--accent); border-color: var(--accent); }
+  .part { color: var(--warn); border-color: var(--warn); }
+  .none { color: var(--muted); border-color: var(--line); }
+  .bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--chip); margin: 10px 0 4px; }
+  .bar span { display: block; }
+  ul, ol { padding-left: 20px; margin: 6px 0; }
+  li { margin: 3px 0; }
+  .toc { columns: 2; font-size: 13px; margin: 8px 0 0; padding-left: 18px; }
+  a { color: var(--accent); }
+  .manual { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px 18px 16px; margin: 18px 0; }
+  .manual h3 { margin-top: 14px; }
+  .where { font-size: 12.5px; color: var(--muted); margin-top: -2px; }
+
+  /* Feature status strip */
+  .fs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 8px; margin: 10px 0 12px; font-size: 13px; overflow: hidden; }
+  .fs > div { padding: 8px 12px; }
+  .fs .fs-h { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--chip); border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2); }
+  .fs .fs-need { border-left: 1px solid var(--line); }
+  .fs strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 2px; }
+
+  /* User flow */
+  .flow { list-style: none; padding-left: 0; }
+  .flow > li { display: grid; grid-template-columns: 24px 1fr; gap: 4px; margin: 6px 0; }
+  .n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 10.5px; font-weight: 700; line-height: 1; flex: none; }
+  .flow > li > .n { margin-top: 2px; }
+
+  /* Wireframe mocks */
+  .mock { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); margin: 12px 0 6px; overflow: hidden; font-size: 11.5px; line-height: 1.4; color: var(--ink-2); }
+  .mock .mt { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 10px; background: var(--chip); border-bottom: 1px solid var(--line); color: var(--muted); }
+  .mock .mt i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); display: inline-block; }
+  .mock .mb { padding: 10px; display: grid; gap: 8px; }
+  .mr { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mx { flex: 1 1 150px; border: 1px dashed var(--line); border-radius: 6px; padding: 6px 8px; background: var(--surface); min-width: 0; }
+  .mx.w2 { flex-grow: 2; } .mx.w3 { flex-grow: 3; }
+  .mx > b { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; margin-bottom: 4px; }
+  .mbtn { display: inline-block; border: 1px solid var(--accent); color: var(--accent); border-radius: 5px; padding: 0 7px; margin: 2px 2px 0 0; font-size: 11px; white-space: nowrap; }
+  .mbtn.p { background: var(--accent); color: var(--on-accent); }
+  .mbtn.g { border-color: var(--line); color: var(--ink-2); }
+  .mbtn.r { border-color: var(--down); color: var(--down); }
+  .mf { display: inline-block; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin: 2px 2px 0 0; background: var(--bg); color: var(--muted); white-space: nowrap; }
+  .ml { height: 6px; border-radius: 3px; background: var(--line); margin: 5px 0; }
+  .ml.s { width: 55%; } .ml.m { width: 75%; }
+  .up { color: var(--up); } .dn { color: var(--down); }
+  .mchart { width: 100%; height: 70px; display: block; }
+  .mchart.t { height: 110px; }
+  .mcap { font-size: 11.5px; color: var(--muted); margin: 2px 0 10px; }
+  .side { display: grid; grid-template-columns: 130px 1fr; gap: 8px; }
+  @media (max-width: 640px) {
+    .toc { columns: 1; } h1 { font-size: 24px; }
+    .fs { grid-template-columns: 1fr; } .fs .fs-need { border-left: 0; border-top: 1px solid var(--line); }
+    .side { grid-template-columns: 1fr; }
+    .manual { padding: 4px 12px 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="cover">
+  <div class="kicker">TrdoMode · Project status & user manual</div>
+  <h1>Where the build stands, and how to use every page</h1>
+  <p class="lede">Part A shows how many of the 17 delivery modules in the <a href="backend-architecture.html">backend architecture plan</a> are complete, and how ready each feature is. Part B is the user manual. For each page it gives the feature's status, the steps to use it, a simplified wireframe, and what is still needed to finish it.</p>
+  <div class="meta">
+    <span class="chip">Status as of 09 Nov 2026</span>
+    <span class="chip">Backend: Django 5.2 + DRF</span>
+    <span class="chip">Frontend: React 18 + TypeScript</span>
+    <span class="chip">Markets: India (NSE/BSE) and US (NYSE/Nasdaq)</span>
+    <span class="chip">Orders: paper trading (simulated)</span>
+  </div>
+  <ol class="toc">
+    <li><a href="#summary">A1. Summary</a></li>
+    <li><a href="#features">A2. Feature readiness</a></li>
+    <li><a href="#modules">A3. Module-by-module status</a></li>
+    <li><a href="#verified">A4. How completion was verified</a></li>
+    <li><a href="#next">A5. What to do next</a></li>
+    <li><a href="#howto">B0. How to read Part B</a></li>
+    <li><a href="#start">B1. Getting started</a></li>
+    <li><a href="#layout">B2. The screen layout</a></li>
+    <li><a href="#markets-toggle">B2a. India / US markets</a></li>
+    <li><a href="#dashboard">B3. Dashboard</a></li>
+    <li><a href="#markets">B4. Markets</a></li>
+    <li><a href="#screener">B5. Stock Screener</a></li>
+    <li><a href="#trading">B6. Manual Trading (paper)</a></li>
+    <li><a href="#strategies">B6a. Strategy Scanner</a></li>
+    <li><a href="#analysis">B7. AI Historical Analysis</a></li>
+    <li><a href="#portfolio">B8. Portfolio</a></li>
+    <li><a href="#journal">B9. Trade Journal & Trade Review</a></li>
+    <li><a href="#news">B10. Market News</a></li>
+    <li><a href="#backtest">B11. Backtesting</a></li>
+    <li><a href="#risk">B12. Risk Analysis</a></li>
+    <li><a href="#reports">B13. Reports</a></li>
+    <li><a href="#settings">B14. Settings & account</a></li>
+    <li><a href="#brokers">B14a. Broker Accounts</a></li>
+    <li><a href="#admin">B15. Administrator guide</a></li>
+    <li><a href="#rules">B16. Simulator rules</a></li>
+    <li><a href="#faq">B17. Troubleshooting</a></li>
+  </ol>
+</header>
+
+<!-- ===================================================== PART A -->
+<h2 id="summary">A1. Summary</h2>
+<p>The plan has 16 build modules (M1–M16) plus one business track (P0: vendor, licences and legal), 17 in all. The Phase 1 core (M3–M5) is complete: the app runs on real exchange data, with real user accounts and a paper-trading engine on the server. Since 08 Nov, the app also streams live prices at about one update per second (M6, still partial).</p>
+
+<div class="grid">
+  <div class="card"><div class="big" style="color:var(--up)">3</div><p><strong>Complete:</strong> M3, M4, M5</p></div>
+  <div class="card"><div class="big" style="color:var(--accent)">1</div><p><strong>Mostly complete:</strong> M2 (MFA, OIDC and password reset still to do)</p></div>
+  <div class="card"><div class="big" style="color:var(--warn)">9</div><p><strong>Partial:</strong> M1, M6, M7, M8, M9, M11, M12, M13, M14</p></div>
+  <div class="card"><div class="big" style="color:var(--muted)">4</div><p><strong>Not started:</strong> P0, M10, M15, M16</p></div>
+</div>
+<div class="bar" role="img" aria-label="3 complete, 1 mostly complete, 9 partial, 4 not started out of 17">
+  <span style="width:17.6%;background:var(--up)"></span><span style="width:5.9%;background:var(--accent)"></span><span style="width:52.9%;background:var(--warn)"></span>
+</div>
+<p style="font-size:12.5px;color:var(--muted)">Bar: complete · mostly complete · partial · not started (grey), out of 17.</p>
+
+<div class="callout warn"><strong>Before a public launch</strong>Prices (daily, 1-minute and the live stream) come from Yahoo Finance, and headlines from Google News. Both are fine for development, but neither is licensed for showing exchange data to the public. Track P0, a contract with a licensed data vendor, must be completed first.</div>
+
+<h2 id="features">A2. Feature readiness</h2>
+<p>This table shows every page a user sees: whether it works today, which module it depends on, and what is still needed. The status labels mean:</p>
+<ul>
+  <li><span class="st done">Ready</span> works end to end on real data, with no known gaps for paper trading.</li>
+  <li><span class="st most">Ready, limits</span> usable today, with a known limitation.</li>
+  <li><span class="st part">Built, unproven</span> the code exists but hasn't been tested against the real service.</li>
+</ul>
+<div class="tw"><table>
+<tr><th style="width:24%">Feature</th><th style="width:15%">Status</th><th style="width:10%">Module</th><th>Needed to finish</th></tr>
+<tr><td><a href="#start">B1</a> Sign-up & sign-in</td><td><span class="st most">Ready, limits</span></td><td>M2</td><td>Two-factor login (MFA), password reset by email, OIDC single sign-on.</td></tr>
+<tr><td><a href="#layout">B2</a> Layout & live prices</td><td><span class="st most">Ready, limits</span></td><td>M6</td><td>Licensed real-time feed (P0); alerts for stale prices, trading halts and circuit limits; latency targets.</td></tr>
+<tr><td><a href="#markets-toggle">B2a</a> India / US switch</td><td><span class="st most">Ready, limits</span></td><td>M3</td><td>Load the official NSE and US holiday lists (none are loaded today).</td></tr>
+<tr><td><a href="#dashboard">B3</a> Dashboard</td><td><span class="st most">Ready, limits</span></td><td>M5</td><td>A corporate-events feed for the "Upcoming earnings" panel (empty today).</td></tr>
+<tr><td><a href="#markets">B4</a> Markets</td><td><span class="st most">Ready, limits</span></td><td>M3</td><td>A wider universe: breadth and sector figures use the 16 tracked stocks per market. Needs licensed reference data.</td></tr>
+<tr><td><a href="#screener">B5</a> Stock Screener</td><td><span class="st most">Ready, limits</span></td><td>M3</td><td>Same wider universe; market cap is blank until reference data is connected.</td></tr>
+<tr><td><a href="#trading">B6</a> Manual Trading</td><td><span class="st done">Ready</span></td><td>M4, M6</td><td>Server-side daily loss and position limits and a kill switch (M12).</td></tr>
+<tr><td><a href="#strategies">B6a</a> Strategy Scanner</td><td><span class="st most">Ready, limits</span></td><td>M8</td><td>Runs in the browser; server-side computation and stored results (M8).</td></tr>
+<tr><td><a href="#analysis">B7</a> AI Historical Analysis</td><td><span class="st most">Ready, limits</span></td><td>M7, M10</td><td>Server endpoint and stored runs, survivorship-safe universe (M7); "Explain this" written by Claude (M10, needs an Anthropic API key).</td></tr>
+<tr><td><a href="#portfolio">B8</a> Portfolio</td><td><span class="st done">Ready</span></td><td>M4</td><td>Nothing for paper trading.</td></tr>
+<tr><td><a href="#journal">B9</a> Journal & Trade Review</td><td><span class="st most">Ready, limits</span></td><td>M4, M10, M16</td><td>AI explanation of each review (M10); behaviour coach that learns from your history (M16).</td></tr>
+<tr><td><a href="#news">B10</a> Market News</td><td><span class="st most">Ready, limits</span></td><td>M9</td><td>Licensed news and exchange-filings feed; Claude tagging instead of keyword rules; labelled test set. Google News fetches failed at 15:40 and 16:00 IST today.</td></tr>
+<tr><td><a href="#backtest">B11</a> Backtesting</td><td><span class="st most">Ready, limits</span></td><td>M8</td><td>Server job queue, shareable saved results, per-user limits.</td></tr>
+<tr><td><a href="#risk">B12</a> Risk Analysis</td><td><span class="st most">Ready, limits</span></td><td>M7, M12</td><td>Server <code>GET /risk</code>. Today, thresholds only warn: they don't block orders (M12).</td></tr>
+<tr><td><a href="#reports">B13</a> Reports</td><td><span class="st most">Ready, limits</span></td><td>M14</td><td>Monthly statements generated on the server.</td></tr>
+<tr><td><a href="#settings">B14</a> Settings & account</td><td><span class="st done">Ready</span></td><td>M2, M4</td><td>An MFA setup screen once MFA exists.</td></tr>
+<tr><td><a href="#brokers">B14a</a> Broker Accounts</td><td><span class="st part">Built, unproven</span></td><td>M11</td><td>Test with real Zerodha, Upstox, Dhan and Alpaca accounts; reconciliation job; order-update webhooks; static IP for SEBI rules.</td></tr>
+<tr><td><a href="#admin">B15</a> Admin console</td><td><span class="st most">Ready, limits</span></td><td>M14</td><td>Feature flags, a status page, on-call runbooks.</td></tr>
+</table></div>
+
+<h2 id="modules">A3. Module-by-module status</h2>
+
+<h3>Phase 1 · Foundation</h3>
+<div class="tw"><table>
+<tr><th style="width:22%">Module</th><th style="width:12%">Status</th><th>Done</th><th>Still missing</th></tr>
+<tr><td><strong>M1</strong> Infrastructure & DevOps</td><td><span class="st part">Partial</span></td>
+<td>Production settings (HTTPS, HSTS, secure cookies; Django deploy check passes); <code>Dockerfile</code> and <code>docker-compose.yml</code> (PostgreSQL + TimescaleDB, Redis, web, feed worker); <code>/api/v1/health</code> endpoint; logging.</td>
+<td>The database is still SQLite, not PostgreSQL. Also missing: Terraform for AWS Mumbai, a CI/CD pipeline, Secrets Manager, Sentry, OpenTelemetry and a staging environment. The Docker files have not been run yet.</td></tr>
+<tr><td><strong>M2</strong> Auth & accounts</td><td><span class="st most">Mostly</span></td>
+<td>Email/password sign-up and sign-in; JWT tokens (15-minute access, 7-day rotating refresh, blacklisted on logout); user and admin roles (401 when not signed in, 403 for non-admins on admin routes); paper account with starting cash and risk thresholds; privacy consent captured at sign-up; password change; account deletion (DPDP); rate-limited login.</td>
+<td>OIDC provider, MFA (two-factor login), password reset by email.</td></tr>
+<tr><td><strong>M3</strong> Instruments & historical data</td><td><span class="st done">Complete</span></td>
+<td>Instrument master (India and US: 16 stocks and 4 indices each, editable in admin); about 6 years of daily bars and recent 1-minute bars; swappable source adapters (Yahoo working, Kite Connect written); split detection with automatic history reload; corporate actions; holiday table with a loader command; <code>/instruments</code>, <code>/quotes</code> and <code>/candles</code> endpoints, each with <code>source_kind</code> and <code>as_of</code>.</td>
+<td>TimescaleDB hypertables and continuous aggregates (plain tables are used for now). The holiday table is empty: an admin must load the official list. ISIN, lot size and market cap stay blank until a licensed reference-data feed is connected.</td></tr>
+<tr><td><strong>M4</strong> Paper trading engine</td><td><span class="st done">Complete</span></td>
+<td>Python ports of the charges and ledger code; versioned charge schedules; orders with idempotency keys and an append-only event log; cash and holdings checks; order, portfolio, charges and journal endpoints. Parity: 500 random trade sequences (11,110 orders) give <em>exactly</em> the same charges and P&L in TypeScript and Python.</td>
+<td>None for Phase 1.</td></tr>
+<tr><td><strong>M5</strong> Frontend integration</td><td><span class="st done">Complete</span></td>
+<td>The UI runs entirely on backend data. Orders, journal, charge rates, risk thresholds and watchlist are stored on the server; theme and layout stay in the browser. Sign-in screen, network-error states and session expiry are handled; source badges show the real provenance; synthetic data and seeded trades were removed.</td>
+<td>The plan's formal 18-flow end-to-end test suite against staging. A 12-page browser check and one order flow were run instead.</td></tr>
+</table></div>
+
+<h3>Phase 2 · Live data, analysis & AI</h3>
+<div class="tw"><table>
+<tr><th style="width:22%">Module</th><th style="width:12%">Status</th><th>Done</th><th>Still missing</th></tr>
+<tr><td><strong>M6</strong> Live market data</td><td><span class="st part">Partial</span></td>
+<td><strong>New:</strong> a live tick stream. One server connection to Yahoo's price stream carries about one update per second per stock, and the server passes it to the browser over Server-Sent Events (<code>/api/v1/stream</code>). Prices, charts and the source badge (<em>Live</em>) update without a reload, at most once a second. The stream reconnects automatically and pauses outside the session. Market orders fill at the latest tick when it is fresh. The feed worker also polls 1-minute bars every 60 s in market hours. Resting LIMIT/SL orders fill from those bars, and DAY orders expire at the close.</td>
+<td>Licensed real-time vendor (the Yahoo stream is unofficial); tick storage; alerts for stale prices, trading halts and circuit limits; latency targets. The plan's WebSocket endpoint was replaced by Server-Sent Events, which only need to send data one way.</td></tr>
+<tr><td><strong>M7</strong> Analysis & risk services</td><td><span class="st part">Partial</span></td>
+<td>Historical pattern matching and risk metrics work on real data, computed in the browser. Seven AI model types (k-NN, ridge and logistic regression, regime, Monte Carlo, ensemble and a base-rate baseline), each scored by walk-forward testing with no look-ahead.</td>
+<td>Server endpoints <code>POST /analysis/historical</code> and <code>GET /risk</code>, nightly feature precompute, stored runs, survivorship-safe universe.</td></tr>
+<tr><td><strong>M8</strong> Backtest workers</td><td><span class="st part">Partial</span></td>
+<td>17 strategies in 5 families plus buy &amp; hold, with costs, slippage and an out-of-sample split, running in the browser on real data; every strategy is verified to have no look-ahead. A Strategy Scanner shows today's signal per stock.</td>
+<td>Server job queue, shareable stored results, per-user limits.</td></tr>
+<tr><td><strong>M9</strong> News & AI tagging</td><td><span class="st part">Partial</span></td>
+<td>Real headlines (Google News RSS: headline, publisher, time, link) mapped to stocks and to the first tradable session; refreshed every 15 minutes; category and sentiment from transparent keyword rules (marked "auto-tagged"); <code>/news</code> endpoint; editable in admin. 4,417 items stored.</td>
+<td>Licensed news and exchange-filings feed; Claude structured tagging; labelled evaluation set.</td></tr>
+<tr><td><strong>M10</strong> AI explanations</td><td><span class="st none">Not started</span></td><td>—</td><td>"Explain this" for analyses and trade reviews (Claude), grounding validator, cost logging. Needs an Anthropic API key.</td></tr>
+<tr><td><strong>M16</strong> Self-learning engine</td><td><span class="st none">Not started</span></td><td>Order and journal history is already being collected, which this module will learn from.</td><td>Experience memory, outcome models, behaviour coach, model registry.</td></tr>
+</table></div>
+
+<h3>Phase 3 · Broker, compliance & launch</h3>
+<div class="tw"><table>
+<tr><th style="width:22%">Module</th><th style="width:12%">Status</th><th>Done</th><th>Still missing</th></tr>
+<tr><td><strong>M11</strong> Broker adapter</td><td><span class="st part">Partial</span></td><td>Broker Accounts page with four adapters: Zerodha (Kite Connect), Upstox and Dhan for India, and Alpaca for the US (including Alpaca's free paper environment). Credentials are encrypted at rest. Holdings, positions, funds and orders sync. Live orders are off by default; turning them on requires your password, a typed phrase, a per-order value limit and a daily limit, and a kill switch turns them off instantly. Every live order is audited. Tested against mocked broker responses.</td><td>Testing against real broker accounts (the adapters follow each broker's documentation but have not been run with real credentials), reconciliation job, order-update webhooks, static-IP setup for SEBI rules.</td></tr>
+<tr><td><strong>M12</strong> Compliance & risk controls</td><td><span class="st part">Partial</span></td>
+<td>Immutable audit log; consent capture; account deletion; intraday (MIS) cut-off at 15:20 with automatic square-off; no buy/sell advice anywhere in the UI.</td>
+<td>Platform-wide kill switch, server-side daily loss and position limits, SEBI algo items with the broker, legal review.</td></tr>
+<tr><td><strong>M13</strong> Security & performance</td><td><span class="st part">Partial</span></td>
+<td>Per-endpoint rate limits (login 10/min, orders 60/min); password hashing and strength rules; secure production headers; users cannot see each other's data (tested).</td>
+<td>Penetration test, load test at market open, backups and restore drill, WAF.</td></tr>
+<tr><td><strong>M14</strong> Reports & operations</td><td><span class="st part">Partial</span></td>
+<td>Admin console (instruments, holidays, charge schedules, orders with event history, news, audit log, data-sync log, market-data status API); CSV reports in the app.</td>
+<td>Server-side monthly statements, feature flags, status page, on-call runbooks.</td></tr>
+<tr><td><strong>M15</strong> Beta & launch</td><td><span class="st none">Not started</span></td><td>—</td><td>Closed beta, launch checklist, hypercare.</td></tr>
+<tr><td><strong>P0</strong> Vendor, licences & legal</td><td><span class="st none">Not started</span></td><td>— (business track, not code)</td><td>Licensed data and news contracts, display licence, legal opinion on adviser rules.</td></tr>
+</table></div>
+
+<h2 id="verified">A4. How completion was verified</h2>
+<ul>
+  <li><strong>38 automated backend tests pass</strong> (run 09 Nov 2026):
+    <ul>
+      <li>26 trading API tests: sign-in rules, idempotent orders, cash and holdings checks, the resting-order matcher, DAY expiry, MIS cut-off and square-off, journal, settings, account reset and deletion, data isolation between users, and the incremental market endpoint;</li>
+      <li>3 parity tests;</li>
+      <li>7 broker-adapter tests against mocked broker responses;</li>
+      <li>2 news-rule tests.</li>
+    </ul></li>
+  <li><strong>Parity:</strong> 11,110 generated orders across 500 sequences give identical charges and P&L in the browser code and the server code.</li>
+  <li><strong>Real browser:</strong> headless Chrome signed up, opened all 12 pages with zero console errors, placed a buy through the order ticket, and the holding was still there after a reload.</li>
+  <li><strong>First live session (09 Nov):</strong> the feed stored 1-minute bars from the 09:15 IST open until 11:51 IST, and today's daily bar is in the database. After 11:51 there are no more successful cycles. The next recorded cycle, at 16:08 IST, failed, and the Google News fetches failed at 15:40 and 16:00 IST. Find out why the feed stopped before relying on it for a full session.</li>
+  <li><strong>Not yet confirmed during a live session:</strong> the live tick stream (<em>Live</em> badge, fills at the latest tick). It was added after the last full check.</li>
+</ul>
+
+<h2 id="next">A5. What to do next (in order)</h2>
+<ol>
+  <li>Watch one full session (09:15–15:30 IST): confirm the <em>Live</em> badge, tick-priced fills, and that the feed runs until the close. Fix whatever stopped it at 11:51 today.</li>
+  <li>Move the database from SQLite to PostgreSQL 16+. It is already installed locally and needs one setup command.</li>
+  <li>Load the official NSE and US holiday lists for 2026 and 2027. None are loaded, so the market badge can say "open" on a holiday.</li>
+  <li>Start P0: request quotes from licensed data vendors and get the legal opinion. These have the longest lead times.</li>
+  <li>Finish M2: MFA and password reset by email.</li>
+  <li>M1: CI/CD and a staging server, so every change is tested and deployable.</li>
+  <li>M11: connect one real broker account per adapter (start with Alpaca paper, which costs nothing) and run the sync and order flow.</li>
+  <li>Then Phase 2 in plan order: M7/M8 server endpoints, then M9/M10 once an Anthropic API key is available.</li>
+</ol>
+
+<!-- ===================================================== PART B -->
+<h2 id="howto">B0. How to read Part B</h2>
+<p>Each page has the same four parts:</p>
+<ul>
+  <li><strong>Status strip:</strong> whether the feature is ready, what works now, and what is still needed.</li>
+  <li><strong>Flow:</strong> numbered steps to use the feature.</li>
+  <li><strong>Wireframe:</strong> a simplified sketch of the screen. The <span class="n">1</span> markers match the step numbers. It shows where things are, not exact styling, and it is not a screenshot.</li>
+  <li><strong>Notes:</strong> rules and cautions.</li>
+</ul>
+<div class="callout"><strong>What TrdoMode is</strong>A practice and research workspace for Indian and US stocks. Prices and news are real; <strong>orders are simulated</strong>, so nothing is sent to a broker or exchange and no real money moves, unless you connect a broker and turn on live orders yourself (B14a). Nothing in the app is investment advice.</div>
+
+<div class="manual" id="start">
+<h3>B1. Getting started</h3>
+<p class="where">The first screen when you are not signed in</p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Module M2 · Auth & accounts</div>
+  <div><strong>Works now</strong>Sign-up with privacy consent, sign-in, 7-day sessions, sign-out everywhere, password change, rate-limited login.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>Two-factor login (MFA), "Forgot password" by email, single sign-on (OIDC).</div>
+</div>
+<h4>Flow: create an account</h4>
+<ol class="flow">
+  <li><span class="n">1</span><span>Open the site (locally: <code>http://127.0.0.1:8000</code>) and choose the <strong>Create account</strong> tab.</span></li>
+  <li><span class="n">2</span><span>Enter your name, your email and a password of at least 10 characters that isn't a common password.</span></li>
+  <li><span class="n">3</span><span>Tick the privacy checkbox and press <strong>Create account</strong>. You're signed in with ₹10,00,000 of simulated cash for India and $100,000 for the US.</span></li>
+</ol>
+<h4>Flow: sign in later</h4>
+<p>Choose <strong>Sign in</strong> and enter your email and password. You stay signed in for up to 7 days on that browser. On shared computers, use <strong>Sign out</strong> in the profile menu.</p>
+<div class="mock" aria-label="Wireframe of the sign-in screen">
+  <div class="mt"><i></i><i></i><i></i> TrdoMode · sign in</div>
+  <div class="mb" style="max-width:340px;margin:0 auto;width:100%">
+    <div class="mx">
+      <b>TrdoMode</b>
+      <span class="mbtn g">Sign in</span> <span class="mbtn p"><span class="n" style="width:14px;height:14px;font-size:9px">1</span>Create account</span>
+      <div style="margin-top:8px"><span class="n">2</span>Name <span class="mf">Asha Rao</span></div>
+      <div style="margin-left:22px">Email <span class="mf">asha@example.com</span></div>
+      <div style="margin-left:22px">Password <span class="mf">••••••••••</span></div>
+      <div style="margin-top:6px"><span class="n">3</span>☑ I agree to the privacy notice</div>
+      <div style="margin-top:6px"><span class="mbtn p">Create account</span></div>
+    </div>
+  </div>
+</div>
+<p class="mcap">Wireframe: sign-in screen with the "Create account" tab selected.</p>
+</div>
+
+<div class="manual" id="layout">
+<h3>B2. The screen layout</h3>
+<p class="where">Every page after sign-in</p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Modules M5, M6 · live data</div>
+  <div><strong>Works now</strong>Live prices about once a second during the session (<em>Live</em> badge); 1-minute bar refresh as a backup; market status in IST or ET; notifications; theme; search.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>Licensed real-time feed (P0); alerts for stale prices, trading halts and circuit limits.</div>
+</div>
+<div class="mock" aria-label="Wireframe of the application shell">
+  <div class="mt"><span class="n">1</span><span class="mf">🔍 Search  Ctrl+K</span> NIFTY 50 <span class="up">+0.4%</span> · SENSEX <span class="up">+0.3%</span> <span class="n">2</span><span class="mf">Market open</span><span class="n">3</span><span class="mf" style="color:var(--up);border-color:var(--up)">● Live</span><span class="n">4</span><span class="mbtn p">India ₹</span><span class="mbtn g">US $</span><span class="n">5</span><span class="mbtn p">Manual</span><span class="mbtn g">AI Analysis</span> 🔔 ☾ <span class="mf">AR</span></div>
+  <div class="mb side">
+    <div class="mx">
+      <b>Sidebar</b>Dashboard<br>Markets<br>Stock Screener<br>Manual Trading<br>Strategy Scanner<br>AI Analysis<br>Portfolio<br>Trade Journal<br>Market News<br>Backtesting<br>Risk Analysis<br>Reports<br>Broker Accounts<br>Settings
+      <div class="mx" style="margin-top:8px"><b><span class="n">6</span>Paper trading</b>Equity ₹10.2L<br>Cash ₹6.1L<br>Today <span class="up">+₹4,210</span></div>
+    </div>
+    <div class="mx"><b>Page content</b><div class="ml"></div><div class="ml m"></div><div class="ml s"></div><div class="ml"></div><div class="ml m"></div></div>
+  </div>
+</div>
+<p class="mcap">Wireframe: the top bar, the sidebar with the paper-trading panel, and the page area.</p>
+<div class="tw"><table>
+<tr><th style="width:30%">Element</th><th>What it does</th></tr>
+<tr><td><span class="n">1</span> Search box (<kbd>Ctrl</kbd>+<kbd>K</kbd>)</td><td>Find a stock by symbol, name or sector. It opens in Manual Trading, or in AI Analysis when that mode is on.</td></tr>
+<tr><td><span class="n">2</span> Market status</td><td>Open, pre-open or closed, with the reason (for example, weekend or holiday). Shown in IST for India and ET for the US.</td></tr>
+<tr><td><span class="n">3</span> Source badge</td><td><strong>Live</strong>: price updates are arriving now, about once a second. <strong>Delayed</strong>: prices refreshed from 1-minute bars within the last few minutes. <strong>Stored</strong>: the last update the server holds, with its time. Hover for details.</td></tr>
+<tr><td><span class="n">4</span> India / US switch</td><td>Changes the whole app between markets (see B2a).</td></tr>
+<tr><td><span class="n">5</span> Manual / AI Analysis switch</td><td><strong>Manual</strong> opens the trading screen; <strong>AI Analysis</strong> opens AI Historical Analysis. It also sets which page the search box opens.</td></tr>
+<tr><td><span class="n">6</span> Paper Trading panel</td><td>Your simulated account at a glance: equity, cash, today's P&amp;L, holdings and open orders. Click it to open the trading screen.</td></tr>
+<tr><td>Index ticker</td><td>The four main indices for the chosen market, with today's change.</td></tr>
+<tr><td>Bell · sun/moon · profile</td><td>The bell shows notifications (fills, expiries, square-offs, saves). The sun/moon switches between light and dark theme. The profile menu has Portfolio, Settings, Reset paper account and Sign out.</td></tr>
+</table></div>
+<p>The app updates itself; you never need to reload. During the session, prices stream live, and the server sends 1-minute bars every minute as a backup. Outside the session, it checks every 5 minutes.</p>
+</div>
+
+<div class="manual" id="markets-toggle">
+<h3>B2a. India / US markets</h3>
+<p class="where">Top bar → India ₹ | US $</p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Module M3 · instruments</div>
+  <div><strong>Works now</strong>Separate universes, currencies, session times, products, charges and paper accounts for each market.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>An admin must load the NSE and US holiday lists (B15). Without them, the market can show "open" on a holiday.</div>
+</div>
+<ol class="flow">
+  <li><span class="n">1</span><span>Press <strong>India ₹</strong> or <strong>US $</strong> in the top bar. All pages reload with the other market's data.</span></li>
+  <li><span class="n">2</span><span>Check the ticker and market status: they now show that market's indices and session.</span></li>
+</ol>
+<div class="tw"><table>
+<tr><th style="width:22%"></th><th>India</th><th>US</th></tr>
+<tr><td>Stocks</td><td>16 NSE large caps</td><td>16 large caps (Apple, Microsoft, NVIDIA, Amazon and others)</td></tr>
+<tr><td>Indices</td><td>NIFTY 50, SENSEX, NIFTY BANK, NIFTY IT</td><td>S&amp;P 500, Nasdaq, Dow, Nasdaq-100</td></tr>
+<tr><td>Session</td><td>09:15–15:30 IST</td><td>09:30–16:00 ET</td></tr>
+<tr><td>Products</td><td>Delivery (CNC) and Intraday (MIS)</td><td>Cash account only</td></tr>
+<tr><td>Charges</td><td>STT, exchange fee, SEBI fee, stamp duty, GST, DP charge</td><td>Commission, SEC fee and FINRA TAF on sells</td></tr>
+<tr><td>Paper account</td><td>₹10,00,000</td><td>$100,000</td></tr>
+</table></div>
+<p>The two accounts have separate orders and charge settings. Switching markets never mixes them.</p>
+</div>
+
+<div class="manual" id="dashboard">
+<h3>B3. Dashboard</h3>
+<p class="where">Sidebar → Dashboard</p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Module M5</div>
+  <div><strong>Works now</strong>Portfolio summary, watchlist, gainers and losers, active trades, news, saved analyses.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>A corporate-events feed for "Upcoming earnings & events", which is empty until then.</div>
+</div>
+<p><strong>Purpose:</strong> a one-screen overview of the market and your simulated account.</p>
+<ol class="flow">
+  <li><span class="n">1</span><span>Read the <strong>portfolio summary</strong>: equity, cash, day change and overall return.</span></li>
+  <li><span class="n">2</span><span>Check your <strong>watchlist</strong> and click a stock to trade it. To add a stock, open it and press the ☆ star next to its name.</span></li>
+  <li><span class="n">3</span><span>Scan the <strong>top gainers and losers</strong> from the last session, and your <strong>active trades</strong> and open orders.</span></li>
+  <li><span class="n">4</span><span>Read the <strong>recent news</strong> (with a link to the News page) and the <strong>analysis summaries</strong> you saved in AI Historical Analysis.</span></li>
+</ol>
+<div class="mock" aria-label="Wireframe of the dashboard">
+  <div class="mt">Dashboard</div>
+  <div class="mb">
+    <div class="mr">
+      <div class="mx"><b><span class="n">1</span>Equity</b>₹10,24,310</div>
+      <div class="mx"><b>Cash</b>₹6,12,800</div>
+      <div class="mx"><b>Day change</b><span class="up">+₹4,210 (+0.4%)</span></div>
+      <div class="mx"><b>Overall return</b><span class="up">+2.4%</span></div>
+    </div>
+    <div class="mr">
+      <div class="mx"><b><span class="n">2</span>Watchlist</b>RELIANCE <span class="up">+1.2%</span><br>TCS <span class="dn">−0.6%</span><br>INFY <span class="up">+0.3%</span></div>
+      <div class="mx"><b><span class="n">3</span>Gainers / losers</b>Top: <span class="up">+3.1%</span> · <span class="up">+2.4%</span><br>Bottom: <span class="dn">−2.2%</span> · <span class="dn">−1.7%</span></div>
+      <div class="mx"><b>Active trades</b>2 holdings · 1 open order</div>
+    </div>
+    <div class="mr">
+      <div class="mx w2"><b><span class="n">4</span>Recent news</b><div class="ml"></div><div class="ml m"></div><div class="ml s"></div></div>
+      <div class="mx"><b>Saved analyses</b><div class="ml m"></div><div class="ml s"></div></div>
+      <div class="mx"><b>Upcoming earnings</b><span style="color:var(--muted)">Empty: no events feed</span></div>
+    </div>
+  </div>
+</div>
+<p class="mcap">Wireframe: dashboard, with summary tiles at the top and panels below. Values are examples.</p>
+</div>
+
+<div class="manual" id="markets">
+<h3>B4. Markets</h3>
+<p class="where">Sidebar → Markets</p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Module M3</div>
+  <div><strong>Works now</strong>Index charts with all timeframes, breadth, day and 52-week ranges, sector returns, a table of all stocks.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>A wider universe: breadth and sector averages cover only the 16 tracked stocks in each market. Needs licensed reference data (P0).</div>
+</div>
+<p><strong>Purpose:</strong> see how the overall market and each sector are moving.</p>
+<ol class="flow">
+  <li><span class="n">1</span><span>Pick an index to chart, then choose a timeframe and interval, as on the trading chart.</span></li>
+  <li><span class="n">2</span><span>Read <strong>breadth</strong> (how many stocks rose versus fell), and each index's day range and 52-week range.</span></li>
+  <li><span class="n">3</span><span><strong>Sector performance</strong> shows the equal-weighted average return per sector. Switch between 1D, 1M and other periods.</span></li>
+  <li><span class="n">4</span><span>The <strong>All stocks</strong> table lists every stock. Click a row to open it in Manual Trading.</span></li>
+</ol>
+<div class="mock" aria-label="Wireframe of the Markets page">
+  <div class="mt">Markets</div>
+  <div class="mb">
+    <div class="mr">
+      <div class="mx w3"><b><span class="n">1</span>NIFTY 50 <span class="mf">1D</span><span class="mf">1M</span><span class="mf">1Y</span><span class="mf">5m</span></b>
+        <svg class="mchart" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" points="0,50 30,46 60,52 90,40 120,42 150,30 180,34 210,22 240,26 270,18 300,20"/></svg></div>
+      <div class="mx"><b><span class="n">2</span>Breadth</b><span class="up">11 up</span> · <span class="dn">5 down</span><div class="bar" style="margin:6px 0"><span style="width:69%;background:var(--up)"></span><span style="width:31%;background:var(--down)"></span></div>Day range · 52-wk range</div>
+    </div>
+    <div class="mr">
+      <div class="mx"><b><span class="n">3</span>Sector performance <span class="mf">1D</span><span class="mf">1M</span></b>IT <span class="up">+1.1%</span> · Banks <span class="up">+0.4%</span> · Energy <span class="dn">−0.3%</span></div>
+      <div class="mx w2"><b><span class="n">4</span>All stocks</b><div class="ml"></div><div class="ml"></div><div class="ml m"></div></div>
+    </div>
+  </div>
+</div>
+<p class="mcap">Wireframe: Markets page.</p>
+</div>
+
+<div class="manual" id="screener">
+<h3>B5. Stock Screener</h3>
+<p class="where">Sidebar → Stock Screener</p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Module M3</div>
+  <div><strong>Works now</strong>Filters for price, sector, RSI, SMA 50, volume surge and 52-week high, with sorting and one-click Trade or Analyse.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>A wider universe and a market-cap filter. Both need licensed reference data (P0, M3).</div>
+</div>
+<p><strong>Purpose:</strong> filter stocks by price, trend, momentum and volume. The results are a technical snapshot, not a recommendation.</p>
+<ol class="flow">
+  <li><span class="n">1</span><span>Set any filters: search text, sector, minimum/maximum price, minimum/maximum RSI, <em>Above SMA 50</em>, <em>Volume ≥ 1.3× average</em>, <em>Within 5% of 52-week high</em>.</span></li>
+  <li><span class="n">2</span><span>Click a column header to sort by it: 1-day, 1-month or 1-year return, RSI, distance from SMA 50, volatility, and so on.</span></li>
+  <li><span class="n">3</span><span>Press <strong>Trade</strong> to open the stock in Manual Trading, or <strong>Analyse</strong> to open it in AI Historical Analysis.</span></li>
+</ol>
+<div class="mock" aria-label="Wireframe of the Stock Screener">
+  <div class="mt">Stock Screener</div>
+  <div class="mb">
+    <div class="mx"><b><span class="n">1</span>Filters</b><span class="mf">Search…</span><span class="mf">Sector ▾</span><span class="mf">Price 500–3000</span><span class="mf">RSI 30–70</span><span class="mf">☑ Above SMA 50</span><span class="mf">☐ Volume ≥ 1.3×</span><span class="mf">☐ Near 52-wk high</span></div>
+    <div class="mx"><b><span class="n">2</span>Symbol · 1D ▾ · 1M · 1Y · RSI · vs SMA50 · Vol <span style="margin-left:auto"><span class="n">3</span></span></b>
+      RELIANCE · <span class="up">+1.2%</span> · <span class="up">+4.0%</span> · 58 · <span class="up">+3.1%</span> <span class="mbtn">Trade</span><span class="mbtn g">Analyse</span><br>
+      INFY · <span class="up">+0.3%</span> · <span class="dn">−1.2%</span> · 49 · <span class="up">+0.8%</span> <span class="mbtn">Trade</span><span class="mbtn g">Analyse</span></div>
+  </div>
+</div>
+<p class="mcap">Wireframe: filter bar above a sortable results table. Values are examples.</p>
+</div>
+
+<div class="manual" id="trading">
+<h3>B6. Manual Trading (paper trading)</h3>
+<p class="where">Top bar → Manual, Sidebar → Manual Trading, or the Paper Trading panel. Opens automatically after sign-in; change this in Settings → Start page.</p>
+<div class="fs">
+  <div class="fs-h"><span class="st done">Ready</span> Modules M4 (complete), M6 · paper trading engine</div>
+  <div><strong>Works now</strong>Charts with indicators and your trade markers; Market, Limit and Stop-loss orders; Delivery and Intraday products; full charge preview; confirmations; resting orders filled from 1-minute bars; market orders filled at the latest live tick; order book with cancel.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>Server-side daily loss and position limits and a platform kill switch (M12). Today, your risk thresholds only show warnings.</div>
+</div>
+<h4>Flow: place a simulated order</h4>
+<ol class="flow">
+  <li><span class="n">1</span><span>Open a stock (search, watchlist or any table). Read the header: price, change, open, high, low, previous close, volume and 52-week range.</span></li>
+  <li><span class="n">2</span><span>On the chart, choose a <strong>timeframe</strong> (1D to Max) and an <strong>interval</strong> (1m to 1d), and add indicators (SMA, EMA, RSI, MACD, volume). 1-minute data covers the last 5 sessions. Hover a candle for its values; click it for details and that day's news.</span></li>
+  <li><span class="n">3</span><span>In the order ticket, choose <strong>Buy</strong> or <strong>Sell</strong>, then the order type:
+    <ul>
+      <li><strong>Market:</strong> fills now at the latest price.</li>
+      <li><strong>Limit:</strong> fills at your price or better.</li>
+      <li><strong>Stop-loss:</strong> activates when the trigger price is reached. A limit price is optional.</li>
+    </ul></span></li>
+  <li><span class="n">4</span><span>Choose the product (India only):
+    <ul>
+      <li><strong>Delivery (CNC):</strong> hold the shares for any length of time.</li>
+      <li><strong>Intraday (MIS):</strong> allowed only 09:15–15:20 IST on trading days, and closed automatically at 15:20.</li>
+    </ul>
+    Then enter the quantity. The hint below the box shows the most you can afford, or how many shares you hold.</span></li>
+  <li><span class="n">5</span><span>Optionally enter a <strong>stop-loss</strong>, a <strong>target</strong> and your <strong>rationale</strong>. The stop and target appear as lines on the chart, and the rationale is saved to your journal.</span></li>
+  <li><span class="n">6</span><span>Check the <strong>cost panel</strong>:
+    <ul>
+      <li>order value, itemised charges and total cost;</li>
+      <li>the breakeven sell price;</li>
+      <li>P&L if your stop or your target is hit;</li>
+      <li>risk-to-reward after charges;</li>
+      <li>risk as a percentage of your equity.</li>
+    </ul></span></li>
+  <li><span class="n">7</span><span>Press <strong>Review simulated buy/sell</strong>, check the confirmation window, then press <strong>Confirm</strong>.</span></li>
+  <li><span class="n">8</span><span>Read the result. It shows one of three outcomes:
+    <ul>
+      <li><em>Executed</em>, with the fill price and its source (live tick, 1-minute bar or last close);</li>
+      <li><em>Open</em>, for a resting order;</li>
+      <li>the reason the order wasn't accepted.</li>
+    </ul>
+    Your position and the order book update straight away.</span></li>
+</ol>
+<div class="mock" aria-label="Wireframe of the Manual Trading screen">
+  <div class="mt">Manual Trading · RELIANCE</div>
+  <div class="mb">
+    <div class="mx"><b><span class="n">1</span>RELIANCE ☆</b>₹2,948.20 <span class="up">+35.40 (+1.2%)</span> · O 2,915 · H 2,955 · L 2,909 · Prev 2,912.80 · Vol 4.1M · 52-wk 2,220–3,217</div>
+    <div class="mr">
+      <div class="mx w3"><b><span class="n">2</span>Chart <span class="mf">1D</span><span class="mf">1M</span><span class="mf">1Y</span><span class="mf">5m</span><span class="mf">SMA</span><span class="mf">RSI</span></b>
+        <svg class="mchart t" viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" x2="300" y1="30" y2="30" stroke="var(--up)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+          <line x1="0" x2="300" y1="88" y2="88" stroke="var(--down)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+          <polyline fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" points="0,80 25,74 50,78 75,66 100,70 125,58 150,62 175,50 200,54 225,46 250,48 275,40 300,42"/>
+          <circle cx="125" cy="58" r="4" fill="var(--up)"/>
+        </svg>
+        <span class="up">- - target</span> · <span class="dn">- - stop</span> · ● your buy</div>
+      <div class="mx"><b>Order ticket</b>
+        <span class="n">3</span><span class="mbtn p">Buy</span><span class="mbtn g">Sell</span><br>
+        <span class="mf">Market</span><span class="mf">Limit</span><span class="mf">SL</span><br>
+        <span class="n">4</span><span class="mf">Delivery</span><span class="mf">Intraday</span> Qty <span class="mf">10</span><br>
+        <span class="n">5</span>Stop <span class="mf">2,860</span> Target <span class="mf">3,120</span><br>
+        <span style="margin-left:22px">Rationale <span class="mf">Breakout above…</span></span>
+        <div class="mx" style="margin:6px 0"><b><span class="n">6</span>Cost</b>Value ₹29,482 · Charges ₹36<br>Breakeven ₹2,951.80 · R:R 1.9</div>
+        <span class="n">7</span><span class="mbtn p">Review simulated buy</span></div>
+    </div>
+    <div class="mr">
+      <div class="mx"><b><span class="n">8</span>Position</b>10 @ ₹2,948.20 · P&L <span class="up">+₹0</span></div>
+      <div class="mx"><b>Order book</b>Executed · BUY 10 MKT <span class="mbtn g">Cancel</span></div>
+      <div class="mx"><b>Expense calculator</b><div class="ml m"></div></div>
+      <div class="mx"><b>News timeline</b><div class="ml"></div><div class="ml s"></div></div>
+    </div>
+  </div>
+</div>
+<p class="mcap">Wireframe: chart on the left, order ticket and cost panel on the right, account panels below. Values are examples.</p>
+<h4>Other panels</h4>
+<ul>
+  <li><strong>Forecast cone</strong> (under the chart): choose <strong>5D</strong>, <strong>10D</strong>, <strong>20D</strong> or <strong>60D</strong>. On a daily chart, a dashed line shows the Ensemble model's median path for that many sessions, with dotted lines for the 10% and 90% bounds. Beside it you see:
+    <ul>
+      <li>the median price;</li>
+      <li>the likely range (80%);</li>
+      <li>the chance of a rise;</li>
+      <li><em>Direction right in past tests</em>, compared with the baseline.</li>
+    </ul>
+    Check that last figure before trusting the line. Across the 32 stocks, it averages 44–56%, close to a coin flip. This is a statistical estimate, not a prediction or advice.</li>
+  <li><strong>Position:</strong> your open quantity, average cost, marked value, unrealised P&L and charges paid.</li>
+  <li><strong>Expense calculator:</strong> works out the charges and net P&L for a multi-leg trade without placing it.</li>
+  <li><strong>Order book:</strong> your orders for this stock. Cancel open orders here.</li>
+  <li><strong>News timeline:</strong> recent headlines for the stock.</li>
+</ul>
+<p>The exact fill rules are in B16.</p>
+</div>
+
+<div class="manual" id="strategies">
+<h3>B6a. Strategy Scanner</h3>
+<p class="where">Sidebar → Strategy Scanner</p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Module M8</div>
+  <div><strong>Works now</strong>17 strategies in 5 families, today's signal for every stock, a full signal matrix, and a one-click link to Backtesting or Trading.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>Computation and stored results on the server (M8). Today it runs in your browser each time the page opens.</div>
+</div>
+<p><strong>Purpose:</strong> see which stocks each trading strategy flags today, on the latest prices. Nothing is traded automatically.</p>
+<ol class="flow">
+  <li><span class="n">1</span><span>Choose a strategy. There are 17, in 5 families:
+    <ul>
+      <li><strong>Trend following:</strong> SMA crossover, Golden cross (50/200), EMA crossover, MACD signal crossover, Supertrend, ADX trend strength, Price vs moving average.</li>
+      <li><strong>Breakout:</strong> Donchian channel (Turtle), 52-week high, Bollinger band breakout, Keltner channel.</li>
+      <li><strong>Mean reversion:</strong> RSI oversold reversal, RSI(2) pullback in an up-trend (Connors), Bollinger band reversion, Stochastic oversold crossover.</li>
+      <li><strong>Momentum:</strong> rate-of-change momentum.</li>
+      <li><strong>Volume:</strong> volume-confirmed breakout.</li>
+    </ul></span></li>
+  <li><span class="n">2</span><span>Read the rule box under the strategy: its entry rule, exit rule and the market conditions it is designed for. Adjust its parameters if you want.</span></li>
+  <li><span class="n">3</span><span>Read each stock's state in the table. Use the <em>Signals today</em> or <em>In trade</em> filter to narrow it.
+    <ul>
+      <li><strong>Buy signal today:</strong> the entry rule fired at the last close.</li>
+      <li><strong>Exit signal today:</strong> the exit rule fired.</li>
+      <li><strong>In trade · N days:</strong> the rule entered and hasn't exited yet.</li>
+      <li><strong>No position:</strong> the rule isn't in a trade.</li>
+    </ul></span></li>
+  <li><span class="n">4</span><span>Press <strong>Backtest</strong> to open the backtester with this strategy, stock and parameters already filled in. Press <strong>Trade</strong> to open Manual Trading for that stock.</span></li>
+  <li><span class="n">5</span><span>The <strong>signal matrix</strong> shows every strategy against every stock at once. Click a row to load that strategy.</span></li>
+</ol>
+<div class="mock" aria-label="Wireframe of the Strategy Scanner">
+  <div class="mt">Strategy Scanner</div>
+  <div class="mb">
+    <div class="mr">
+      <div class="mx"><b><span class="n">1</span>Strategy</b><span class="mf">Supertrend ▾</span><br>Period <span class="mf">10</span> Multiplier <span class="mf">3</span></div>
+      <div class="mx w2"><b><span class="n">2</span>Rule</b>Entry: close crosses above the band. Exit: close crosses below. Designed for trending markets.</div>
+    </div>
+    <div class="mx"><b><span class="n">3</span>Stocks <span class="mf">Signals today</span><span class="mf">In trade</span> <span style="margin-left:auto"><span class="n">4</span></span></b>
+      TCS · <span class="up">Buy signal today</span> <span class="mbtn">Backtest</span><span class="mbtn g">Trade</span><br>
+      HDFCBANK · In trade · 6 days <span class="mbtn">Backtest</span><span class="mbtn g">Trade</span><br>
+      ITC · <span class="dn">Exit signal today</span> <span class="mbtn">Backtest</span><span class="mbtn g">Trade</span></div>
+    <div class="mx"><b><span class="n">5</span>Signal matrix: 17 strategies × 16 stocks</b><div class="ml"></div><div class="ml"></div></div>
+  </div>
+</div>
+<p class="mcap">Wireframe: strategy picker and rule box, the per-stock state table, and the signal matrix.</p>
+<div class="callout warn"><strong>Signals are not advice</strong>A signal is the output of a fixed rule. Backtest it on the stock first: in many periods, most rules underperform simply holding the index.</div>
+</div>
+
+<div class="manual" id="analysis">
+<h3>B7. AI Historical Analysis</h3>
+<p class="where">Sidebar → AI Historical Analysis, or the AI Analysis switch</p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Modules M7, M10</div>
+  <div><strong>Works now</strong>A similarity search over past setups, outcome statistics against a benchmark, match details, "insufficient data" handling with a fix that has been checked to work, and seven model types scored by walk-forward testing.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>Server endpoint, stored runs and a survivorship-safe universe (M7). "Explain this" in plain language by Claude (M10), which needs an Anthropic API key.</div>
+</div>
+<p><strong>Purpose:</strong> before a trade, see what happened after the stock's most similar past setups. This is a transparent statistical search, not a prediction or a recommendation.</p>
+<ol class="flow">
+  <li><span class="n">1</span><span>Fill in the <strong>proposed trade</strong>:
+    <ul>
+      <li>the stock, and the buy date (and a time, for the last 5 sessions);</li>
+      <li>the buy price, and the quantity or investment amount;</li>
+      <li>the holding period, in sessions;</li>
+      <li>an optional exit rule (stop %, target %).</li>
+    </ul></span></li>
+  <li><span class="n">2</span><span>Optionally choose the <strong>historical comparison period</strong> (1M to 5Y, or <strong>All</strong>, the default). Open <strong>Matching settings</strong> to set the benchmark, the minimum similarity (default 35%) and the maximum number of matches.</span></li>
+  <li><span class="n">3</span><span>Results update automatically:
+    <ul>
+      <li><strong>What followed:</strong> median return, how often it was positive, the range of outcomes and drawdowns, compared with the benchmark, with the sample size shown.</li>
+      <li><strong>Closest historical matches:</strong> click a match to see its chart, its forward returns and the news at the time.</li>
+      <li><strong>Why these matches:</strong> the features behind each similarity score, plus notes on possible bias.</li>
+    </ul></span></li>
+  <li><span class="n">4</span><span>If fewer than five matches qualify, the page says <em>Insufficient historical data</em> instead of showing weak statistics. It then offers a one-click fix it has already checked works, for example "Lower similarity to 30% (finds 9 matches)".</span></li>
+  <li><span class="n">5</span><span>Compare the <strong>AI model types</strong> table (below).</span></li>
+  <li><span class="n">6</span><span>The result is saved and attached to your next order for that stock, so you can compare it with the outcome later in Trade Review.</span></li>
+</ol>
+<div class="mock" aria-label="Wireframe of AI Historical Analysis">
+  <div class="mt">AI Historical Analysis · INFY</div>
+  <div class="mb">
+    <div class="mr">
+      <div class="mx"><b><span class="n">1</span>Proposed trade</b>Stock <span class="mf">INFY</span><br>Buy <span class="mf">09 Nov</span> @ <span class="mf">1,512</span><br>Amount <span class="mf">₹50,000</span> Hold <span class="mf">10</span> sessions<br>Stop <span class="mf">4%</span> Target <span class="mf">8%</span>
+        <div style="margin-top:6px"><span class="n">2</span><span class="mf">Period: All ▾</span> <span class="mbtn g">Matching settings</span></div></div>
+      <div class="mx w2"><b><span class="n">3</span>What followed · 23 matches</b>Median <span class="up">+1.8%</span> · Positive 61% · Range <span class="dn">−6.1%</span> to <span class="up">+9.4%</span> · vs NIFTY <span class="up">+0.6%</span>
+        <div class="mx" style="margin-top:6px"><b>Closest matches</b>14 Mar 2023 · 82% similar<br>02 Aug 2021 · 79% similar</div>
+        <div class="mx" style="margin-top:6px"><b><span class="n">4</span>If fewer than 5 matches</b>Insufficient historical data <span class="mbtn">Lower similarity to 30% (finds 9)</span></div></div>
+    </div>
+    <div class="mx"><b><span class="n">5</span>AI model types</b>Ensemble · k-NN · Ridge · Logistic · Regime · Monte Carlo · Base rate: median, range, chance of rise, hit rate, <span class="mf">Beats baseline</span><span class="mf">Same</span><span class="mf">Worse</span></div>
+  </div>
+</div>
+<p class="mcap">Wireframe: trade inputs on the left; results, matches and the models table on the right and below. Values are examples.</p>
+<h4>AI model types</h4>
+<p>Below the results, the <strong>AI model types</strong> table runs seven models on the same setup:</p>
+<ul>
+  <li><strong>Ensemble:</strong> the average of four models.</li>
+  <li><strong>k-nearest neighbours:</strong> what happened after the most similar past setups.</li>
+  <li><strong>Ridge regression:</strong> a linear model built from 10 technical features.</li>
+  <li><strong>Logistic regression:</strong> the chance of a positive return.</li>
+  <li><strong>Regime model:</strong> past outcomes in the same trend and volatility regime.</li>
+  <li><strong>Monte Carlo:</strong> 2,000 simulated price paths.</li>
+  <li><strong>Base rate:</strong> the baseline every other model must beat.</li>
+</ul>
+<p>For each model the table shows:</p>
+<ul>
+  <li>the median return, the likely range and the chance of a rise;</li>
+  <li>how often its direction was right on past test dates;</li>
+  <li>how often the actual result fell inside its range;</li>
+  <li>a verdict: <em>Beats baseline</em>, <em>Same as baseline</em> or <em>Worse than baseline</em>.</li>
+</ul>
+<p>Click a row to read how that model works. Every model uses only data available on each test date. Over short horizons, most models don't beat the baseline; this is normal, and the table says so plainly.</p>
+<div class="callout warn"><strong>Read it correctly</strong>Frequencies describe what happened in the past, not probabilities for the future. Prices are adjusted for splits and bonuses but not for dividends.</div>
+</div>
+
+<div class="manual" id="portfolio">
+<h3>B8. Portfolio</h3>
+<p class="where">Sidebar → Portfolio, or Profile → Portfolio</p>
+<div class="fs">
+  <div class="fs-h"><span class="st done">Ready</span> Module M4</div>
+  <div><strong>Works now</strong>Summary, holdings, daily performance rebuilt from your orders, allocation, open orders, transactions and closed positions.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>Nothing for paper trading. Holdings from a broker account appear on the Broker Accounts page instead (B14a).</div>
+</div>
+<ol class="flow">
+  <li><span class="n">1</span><span>Read the <strong>summary</strong>: equity, cash, invested amount, unrealised and realised P&L (net of charges) and overall return.</span></li>
+  <li><span class="n">2</span><span>Review <strong>holdings</strong>: each position's quantity, weighted-average cost, latest price, value and P&L. Click a row for its detail.</span></li>
+  <li><span class="n">3</span><span>Check <strong>performance</strong> (your account value each day) and <strong>asset allocation</strong> (share of value by stock and sector).</span></li>
+  <li><span class="n">4</span><span>Use the tabs:
+    <ul>
+      <li><strong>Open orders:</strong> cancel resting orders.</li>
+      <li><strong>Transactions:</strong> filter by stock, side, order type, P&L status and session range.</li>
+      <li><strong>Closed positions:</strong> realised results, which appear after a sell.</li>
+    </ul></span></li>
+</ol>
+<div class="mock" aria-label="Wireframe of the Portfolio page">
+  <div class="mt">Portfolio</div>
+  <div class="mb">
+    <div class="mr">
+      <div class="mx"><b><span class="n">1</span>Equity</b>₹10,24,310</div><div class="mx"><b>Invested</b>₹4,11,510</div><div class="mx"><b>Unrealised</b><span class="up">+₹12,940</span></div><div class="mx"><b>Realised (net)</b><span class="up">+₹11,370</span></div>
+    </div>
+    <div class="mx"><b><span class="n">2</span>Holdings</b>RELIANCE · 10 · avg 2,948 · LTP 2,961 · <span class="up">+₹130</span><br>TCS · 25 · avg 4,010 · LTP 4,102 · <span class="up">+₹2,300</span></div>
+    <div class="mr">
+      <div class="mx w2"><b><span class="n">3</span>Performance</b><svg class="mchart" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" points="0,55 40,52 80,56 120,44 160,46 200,36 240,38 300,28"/></svg></div>
+      <div class="mx"><b>Allocation</b>IT 41% · Energy 29% · Banks 18% · Cash</div>
+    </div>
+    <div class="mx"><b><span class="n">4</span><span class="mbtn p">Open orders</span><span class="mbtn g">Transactions</span><span class="mbtn g">Closed positions</span></b><div class="ml m"></div></div>
+  </div>
+</div>
+<p class="mcap">Wireframe: Portfolio page. Values are examples.</p>
+</div>
+
+<div class="manual" id="journal">
+<h3>B9. Trade Journal & Trade Review</h3>
+<p class="where">Sidebar → Trade Journal; click an entry to open its Trade Review</p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Modules M4, M10, M16</div>
+  <div><strong>Works now</strong>Every order with its thesis and outcome, filters, P&L totals, and a full review: the context you had at decision time, the price path, best and worst moves, and notes saved on the server.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>An AI-written explanation of each review (M10). A behaviour coach that spots patterns in your trades (M16).</div>
+</div>
+<ol class="flow">
+  <li><span class="n">1</span><span>The journal lists every simulated order with your thesis and its outcome. Search, or filter by side and outcome. The top of the page totals your realised net P&L and charges.</span></li>
+  <li><span class="n">2</span><span>Click an entry to open its <strong>Trade Review</strong>:
+    <ul>
+      <li>the original thesis, stop and target;</li>
+      <li>the analysis and news you had at decision time;</li>
+      <li>the price path after entry, with entry and exit markers;</li>
+      <li>the best and worst move since entry, marked or realised P&L, and the costs.</li>
+    </ul></span></li>
+  <li><span class="n">3</span><span>Edit your <strong>rationale</strong> or write <strong>lessons learned</strong>, then press <strong>Save notes</strong>. Notes are stored on the server.</span></li>
+</ol>
+<div class="mock" aria-label="Wireframe of the Trade Journal and Trade Review">
+  <div class="mt">Trade Journal → Trade Review</div>
+  <div class="mb">
+    <div class="mr">
+      <div class="mx"><b><span class="n">1</span>Journal · net <span class="up">+₹11,370</span> · charges ₹842</b><span class="mf">Search…</span><span class="mf">Side ▾</span><span class="mf">Outcome ▾</span><br>
+        <span class="n">2</span>BUY TCS 25 · "Results beat…" · <span class="up">Win</span><br><span style="margin-left:22px">SELL ITC 40 · "Exit at target" · <span class="dn">Loss</span></span></div>
+      <div class="mx w2"><b>Trade Review · TCS</b>Thesis · stop 3,900 · target 4,300<br>Context at decision: analysis + 3 headlines
+        <svg class="mchart" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" points="0,50 50,48 100,40 150,44 200,30 250,26 300,22"/><circle cx="50" cy="48" r="4" fill="var(--up)"/></svg>
+        Best <span class="up">+3.4%</span> · Worst <span class="dn">−0.9%</span> · P&L <span class="up">+₹2,300</span>
+        <div style="margin-top:6px"><span class="n">3</span>Lessons <span class="mf">Waited for confirmation…</span> <span class="mbtn p">Save notes</span></div></div>
+    </div>
+  </div>
+</div>
+<p class="mcap">Wireframe: journal list on the left, the selected trade's review on the right. Values are examples.</p>
+</div>
+
+<div class="manual" id="news">
+<h3>B10. Market News</h3>
+<p class="where">Sidebar → Market News</p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Module M9</div>
+  <div><strong>Works now</strong>Real headlines refreshed every 15 minutes and mapped to the first tradable session; category and sentiment tags; price-move context; source links.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>A licensed news and exchange-filings feed (P0); tagging by Claude instead of keyword rules, with a labelled test set (M9). Google News fetches failed at 15:40 and 16:00 IST on 09 Nov.</div>
+</div>
+<ol class="flow">
+  <li><span class="n">1</span><span>Pick a <strong>scope</strong>: <em>Stock</em> (choose one), <em>Market</em> (index and policy news) or <em>All</em>.</span></li>
+  <li><span class="n">2</span><span>Filter by sentiment, date range, headline text, and one or more categories.</span></li>
+  <li><span class="n">3</span><span>Read the chart. Each item is marked on the first session the market could react to it: green is positive, red is negative, grey is neutral. News published after the close (15:30 IST) counts toward the next session.</span></li>
+  <li><span class="n">4</span><span>Read the cards. Each one shows the publisher, time, tags and the price move on that session, scaled by the stock's normal volatility. Press <strong>Source</strong> to read the full article.</span></li>
+</ol>
+<div class="mock" aria-label="Wireframe of the Market News page">
+  <div class="mt">Market News</div>
+  <div class="mb">
+    <div class="mx"><b><span class="n">1</span>Scope <span class="n">2</span>Filters</b><span class="mbtn p">Stock</span><span class="mbtn g">Market</span><span class="mbtn g">All</span> <span class="mf">RELIANCE ▾</span><span class="mf">Sentiment ▾</span><span class="mf">Last 3M</span><span class="mf">Search…</span><span class="mf">Earnings ×</span></div>
+    <div class="mx"><b><span class="n">3</span>Price with news markers</b>
+      <svg class="mchart" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" points="0,40 40,44 80,36 120,48 160,42 200,30 240,34 300,26"/><circle cx="80" cy="36" r="4" fill="var(--up)"/><circle cx="120" cy="48" r="4" fill="var(--down)"/><circle cx="240" cy="34" r="4" fill="var(--muted)"/></svg></div>
+    <div class="mx"><b><span class="n">4</span>News card</b>"Reliance Q2 profit rises…" · Publisher · 14:05 · <span class="mf">Earnings</span><span class="mf" style="color:var(--up)">Positive · auto-tagged</span> · Move on session <span class="up">+1.6σ</span> <span class="mbtn">Source</span></div>
+  </div>
+</div>
+<p class="mcap">Wireframe: scope and filters, a chart with coloured news markers, then news cards. Values are examples.</p>
+<div class="callout"><strong>About the tags</strong>Items marked <em>auto-tagged</em> got their category and sentiment from keyword rules, which can be wrong. Read the article. A price move on the same day shows timing only, not cause.</div>
+</div>
+
+<div class="manual" id="backtest">
+<h3>B11. Backtesting</h3>
+<p class="where">Sidebar → Backtesting, or <strong>Backtest</strong> on a Strategy Scanner row</p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Module M8</div>
+  <div><strong>Works now</strong>17 strategies plus buy &amp; hold on real data; costs and slippage; out-of-sample split; equity curve, trades and statistics. Verified free of look-ahead.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>Server job queue, shareable saved results and per-user limits (M8). Today, runs happen in your browser and aren't saved.</div>
+</div>
+<ol class="flow">
+  <li><span class="n">1</span><span>Pick one of the 17 strategies (listed in B6a), or <strong>Buy & hold</strong> as the comparison. The strategy's own parameters appear below it, and the rule summary shows its entry, exit and the conditions it is designed for.</span></li>
+  <li><span class="n">2</span><span>Choose the stocks, the date range, the benchmark, the initial capital and the position size (% of capital).</span></li>
+  <li><span class="n">3</span><span>Set the stop-loss %, target %, slippage (basis points per side) and the out-of-sample share.</span></li>
+  <li><span class="n">4</span><span>Press <strong>Run backtest</strong>.</span></li>
+  <li><span class="n">5</span><span>Read the results:
+    <ul>
+      <li>the equity curve against the benchmark;</li>
+      <li>return, drawdown and win rate;</li>
+      <li>the trade list and the charges paid;</li>
+      <li>the out-of-sample result, shown separately.</li>
+    </ul></span></li>
+</ol>
+<div class="mock" aria-label="Wireframe of the Backtesting page">
+  <div class="mt">Backtesting</div>
+  <div class="mb">
+    <div class="mr">
+      <div class="mx"><b><span class="n">1</span>Strategy</b><span class="mf">SMA crossover ▾</span><br>Fast <span class="mf">20</span> Slow <span class="mf">50</span>
+        <div style="margin-top:6px"><span class="n">2</span><span class="mf">TCS, INFY</span><span class="mf">2021–2026</span><span class="mf">vs NIFTY</span><span class="mf">₹10L · 20%</span></div>
+        <div style="margin-top:6px"><span class="n">3</span><span class="mf">SL 5%</span><span class="mf">Tgt 15%</span><span class="mf">5 bps</span><span class="mf">OOS 30%</span></div>
+        <div style="margin-top:6px"><span class="n">4</span><span class="mbtn p">Run backtest</span></div></div>
+      <div class="mx w2"><b><span class="n">5</span>Results</b>
+        <svg class="mchart" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" points="0,55 60,50 120,46 180,40 240,36 300,30"/><polyline fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" points="0,55 60,48 120,52 180,38 240,40 300,32"/><line x1="210" x2="210" y1="0" y2="70" stroke="var(--line)" vector-effect="non-scaling-stroke"/></svg>
+        Return <span class="up">+38%</span> · Max DD <span class="dn">−14%</span> · Win 46% · Charges ₹3,120 · Out-of-sample <span class="up">+6%</span>
+        <div class="ml m"></div></div>
+    </div>
+  </div>
+</div>
+<p class="mcap">Wireframe: settings on the left; on the right, the equity curve (solid) against the benchmark (dashed), with the out-of-sample split marked. Values are examples.</p>
+<p><strong>Rules:</strong> signals are taken at the close and filled at the next day's open. Charges use your charge settings. Past results don't predict future returns.</p>
+</div>
+
+<div class="manual" id="risk">
+<h3>B12. Risk Analysis</h3>
+<p class="where">Sidebar → Risk Analysis</p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Modules M7, M12</div>
+  <div><strong>Works now</strong>Risk metrics, exposure against your limits, stop-loss exposure, correlation, scenarios, a position-sizing calculator, and thresholds saved on the server.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>A server <code>GET /risk</code> endpoint (M7). Server-side enforcement (M12): today, thresholds show warnings but don't block orders.</div>
+</div>
+<ol class="flow">
+  <li><span class="n">1</span><span>Read the <strong>metrics</strong>: equity, gross exposure, portfolio volatility, weighted beta against the index, historical maximum drawdown, and largest position.</span></li>
+  <li><span class="n">2</span><span>Check <strong>exposure by stock and sector</strong> against your limits, and your <strong>stop-loss exposure</strong> (how much you would lose if every stop were hit).</span></li>
+  <li><span class="n">3</span><span>Review the <strong>correlation</strong> between your holdings, and run a <strong>scenario</strong>: the estimated loss if the market falls by X%, calculated as value × shock × beta.</span></li>
+  <li><span class="n">4</span><span>Use the <strong>position sizing calculator</strong>: it gives the quantity at which hitting your stop risks a fixed percentage of your equity.</span></li>
+  <li><span class="n">5</span><span>Set your <strong>risk thresholds</strong> (maximum position %, sector %, risk per trade % and drawdown %), then press <strong>Save</strong>. Warnings appear when you exceed them.</span></li>
+</ol>
+<div class="mock" aria-label="Wireframe of the Risk Analysis page">
+  <div class="mt">Risk Analysis</div>
+  <div class="mb">
+    <div class="mr">
+      <div class="mx"><b><span class="n">1</span>Volatility</b>14.2%</div><div class="mx"><b>Beta</b>0.92</div><div class="mx"><b>Max drawdown</b><span class="dn">−8.1%</span></div><div class="mx"><b>Largest position</b>28% <span style="color:var(--warn)">⚠ over 25%</span></div>
+    </div>
+    <div class="mr">
+      <div class="mx"><b><span class="n">2</span>Exposure vs limits</b>IT 41% / 40% <span style="color:var(--warn)">⚠</span><br>Stop-loss exposure <span class="dn">−₹14,800</span></div>
+      <div class="mx"><b><span class="n">3</span>Scenario</b>Market <span class="mf">−10%</span> → est. <span class="dn">−₹37,900</span><br>Correlation matrix</div>
+      <div class="mx"><b><span class="n">4</span>Position sizing</b>Risk <span class="mf">1%</span> Stop <span class="mf">4%</span> → qty 70</div>
+      <div class="mx"><b><span class="n">5</span>Thresholds</b><span class="mf">Pos 25%</span><span class="mf">Sector 40%</span><span class="mf">Trade 1%</span><span class="mf">DD 15%</span> <span class="mbtn p">Save</span></div>
+    </div>
+  </div>
+</div>
+<p class="mcap">Wireframe: metric tiles, then the exposure, scenario, sizing and threshold panels. Values are examples.</p>
+</div>
+
+<div class="manual" id="reports">
+<h3>B13. Reports</h3>
+<p class="where">Sidebar → Reports</p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Module M14</div>
+  <div><strong>Works now</strong>Performance totals, monthly and per-stock P&L, charges by type, average win and loss, and CSV export of trades and holdings.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>Monthly statements generated on the server (M14). These reports are not tax statements.</div>
+</div>
+<ol class="flow">
+  <li><span class="n">1</span><span>Read the totals: overall return, portfolio value, realised net and unrealised P&L, turnover, and charges as a share of turnover.</span></li>
+  <li><span class="n">2</span><span>Review the breakdowns: realised net P&L by month, P&L by stock, charges by type, and average win and loss.</span></li>
+  <li><span class="n">3</span><span>Press a <strong>CSV</strong> button to export trades or holdings, which open in Excel.</span></li>
+</ol>
+<div class="mock" aria-label="Wireframe of the Reports page">
+  <div class="mt">Reports</div>
+  <div class="mb">
+    <div class="mr"><div class="mx"><b><span class="n">1</span>Return</b><span class="up">+2.4%</span></div><div class="mx"><b>Turnover</b>₹8.6L</div><div class="mx"><b>Charges / turnover</b>0.10%</div></div>
+    <div class="mr">
+      <div class="mx"><b><span class="n">2</span>P&L by month</b><svg class="mchart" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><rect x="20" y="30" width="40" height="30" fill="var(--up)"/><rect x="90" y="45" width="40" height="15" fill="var(--down)"/><rect x="160" y="20" width="40" height="40" fill="var(--up)"/><rect x="230" y="38" width="40" height="22" fill="var(--up)"/><line x1="0" x2="300" y1="60" y2="60" stroke="var(--line)"/></svg></div>
+      <div class="mx"><b>By stock · charges by type</b><div class="ml"></div><div class="ml m"></div><div class="ml s"></div></div>
+    </div>
+    <div><span class="n">3</span><span class="mbtn">Trades CSV</span><span class="mbtn">Holdings CSV</span></div>
+  </div>
+</div>
+<p class="mcap">Wireframe: Reports page. Values are examples.</p>
+</div>
+
+<div class="manual" id="settings">
+<h3>B14. Settings & account</h3>
+<p class="where">Sidebar → Settings, or Profile → Settings</p>
+<div class="fs">
+  <div class="fs-h"><span class="st done">Ready</span> Modules M2, M4</div>
+  <div><strong>Works now</strong>Your own charge rates with a live preview, platform default, start page, theme, account reset and deletion.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>A two-factor login setup screen, once MFA exists (M2).</div>
+</div>
+<h4>Flow: match your broker's charges</h4>
+<ol class="flow">
+  <li><span class="n">1</span><span>Read the line above the form to see which charge schedule is in use. By default, it's the platform schedule set by the administrator.</span></li>
+  <li><span class="n">2</span><span>Edit the values to match your broker:
+    <ul>
+      <li>brokerage for delivery and intraday: zero, flat, or a percentage with a cap;</li>
+      <li>STT, exchange fees for NSE and BSE, SEBI fee, stamp duty, GST and the DP charge.</li>
+    </ul>
+    Note the date you last checked the rates.</span></li>
+  <li><span class="n">3</span><span>Check the preview (charges for 100 shares at ₹1,000), then press <strong>Save rates</strong>. Every future order uses your rates. <strong>Use platform default</strong> switches back to the administrator's schedule.</span></li>
+</ol>
+<h4>Account</h4>
+<ul>
+  <li><strong>Reset paper account:</strong> starts again with full cash and an empty portfolio. Old orders are kept only in the audit history.</li>
+  <li><strong>Delete account:</strong> permanently removes your account and all its data. Enter your password to confirm.</li>
+  <li><strong>Start page after sign-in:</strong> Manual Trading (the default) or Dashboard.</li>
+  <li><strong>Appearance:</strong> dark or light.</li>
+  <li><strong>Data sources:</strong> explains what each source label means.</li>
+</ul>
+<div class="mock" aria-label="Wireframe of the Settings page">
+  <div class="mt">Settings</div>
+  <div class="mb">
+    <div class="mr">
+      <div class="mx w2"><b><span class="n">1</span>Charge rates · using: Platform schedule (Oct 2026)</b>
+        <span class="n">2</span>Delivery <span class="mf">Zero</span> Intraday <span class="mf">0.03%, cap ₹20</span> STT <span class="mf">0.1%</span> NSE <span class="mf">0.00297%</span> Stamp <span class="mf">0.015%</span> GST <span class="mf">18%</span> DP <span class="mf">₹15.34</span>
+        <div style="margin-top:6px"><span class="n">3</span>Preview: 100 × ₹1,000 → ₹131.40 <span class="mbtn p">Save rates</span><span class="mbtn g">Use platform default</span></div></div>
+      <div class="mx"><b>Account</b>Start page <span class="mf">Manual Trading ▾</span><br>Theme <span class="mf">Dark</span><br><span class="mbtn g">Reset paper account</span><br><span class="mbtn r">Delete account</span></div>
+    </div>
+  </div>
+</div>
+<p class="mcap">Wireframe: charge-rate form with preview, and account settings. Values are examples, not current rates.</p>
+</div>
+
+<div class="manual" id="brokers">
+<h3>B14a. Broker Accounts</h3>
+<p class="where">Sidebar → Broker Accounts</p>
+<div class="fs">
+  <div class="fs-h"><span class="st part">Built, unproven</span> Module M11</div>
+  <div><strong>Works now</strong>Adapters for Zerodha, Upstox, Dhan and Alpaca; encrypted credentials; sync of funds, holdings, positions and orders; live orders off by default, behind strict confirmations, per-order and daily limits, a kill switch and audit logging. Tested against mocked broker responses only.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>A first run with each real broker account (start with Alpaca paper, which is free); a reconciliation job; order-update webhooks; a static IP for SEBI's API-trading rules.</div>
+</div>
+<p><strong>Purpose:</strong> connect your own trading account so its funds, holdings, positions and orders show inside TrdoMode, and optionally send real orders.</p>
+<ol class="flow">
+  <li><span class="n">1</span><span>Under <strong>Add a broker</strong>, choose one:
+    <ul>
+      <li><strong>Zerodha</strong> or <strong>Upstox</strong>: create an app on the broker's developer site and register the Redirect URL shown in the dialog. Paste the API key and secret, press <em>Save &amp; log in</em>, and finish the login on the broker's site. These sessions expire daily, so use <em>Log in again</em> each morning.</li>
+      <li><strong>Dhan</strong>: paste your client ID and an access token generated in Dhan web.</li>
+      <li><strong>Alpaca (US)</strong>: paste an API key and secret, and choose <em>Paper</em> (free, no real money) or <em>Live</em>.</li>
+    </ul></span></li>
+  <li><span class="n">2</span><span>Once connected, press <strong>Sync</strong> to refresh funds, holdings, positions and today's broker orders.</span></li>
+  <li><span class="n">3</span><span><strong>Real orders are off</strong> until you open the <em>Live trading</em> tab and press <em>Enable live orders</em>. This needs four things:
+    <ul>
+      <li>your TrdoMode password;</li>
+      <li>a maximum value per order;</li>
+      <li>a maximum number of orders per day;</li>
+      <li>the typed phrase <code>PLACE REAL ORDERS</code>.</li>
+    </ul></span></li>
+  <li><span class="n">4</span><span>With live orders on, the order confirmation shows a <strong>Send to</strong> choice: the paper account (the default) or your broker. Sending to a broker also needs a tick on "I understand…", and the button turns red.</span></li>
+  <li><span class="n">5</span><span><strong>Turn off live orders</strong> takes one click and works immediately. <strong>Disconnect</strong> deletes the stored keys; your broker account itself is not affected.</span></li>
+</ol>
+<div class="mock" aria-label="Wireframe of the Broker Accounts page">
+  <div class="mt">Broker Accounts</div>
+  <div class="mb">
+    <div class="mx"><b><span class="n">1</span>Add a broker</b><span class="mbtn g">Zerodha</span><span class="mbtn g">Upstox</span><span class="mbtn g">Dhan</span><span class="mbtn g">Alpaca (US)</span></div>
+    <div class="mx"><b>Alpaca · Paper · connected <span class="n">2</span><span class="mbtn">Sync</span></b>
+      <span class="mbtn p">Funds</span><span class="mbtn g">Holdings</span><span class="mbtn g">Positions</span><span class="mbtn g">Orders</span><span class="mbtn g"><span class="n" style="width:14px;height:14px;font-size:9px">3</span>Live trading</span>
+      <div class="mx" style="margin-top:6px"><b>Enable live orders</b>Password <span class="mf">••••••</span> Max/order <span class="mf">$500</span> Max/day <span class="mf">5</span> Type <span class="mf">PLACE REAL ORDERS</span> <span class="mbtn r">Enable</span></div>
+      <div style="margin-top:6px"><span class="n">4</span>Order confirm → Send to <span class="mf">Paper ●</span><span class="mf">Broker ○</span> <span class="n">5</span><span class="mbtn r">Turn off live orders</span><span class="mbtn g">Disconnect</span></div></div>
+  </div>
+</div>
+<p class="mcap">Wireframe: broker list, a connected account with its tabs, and the live-trading controls.</p>
+<div class="callout warn"><strong>Real money</strong>Live orders can lose money and cannot be undone once filled. In India, API orders fall under SEBI's retail algo rules (registered app, static IP, daily login); check your broker's requirements. The broker's contract note is the final record of charges.</div>
+</div>
+
+<div class="manual" id="admin">
+<h3>B15. Administrator guide</h3>
+<p class="where"><code>/admin</code> · requires an account created with <code>python manage.py createsuperuser</code></p>
+<div class="fs">
+  <div class="fs-h"><span class="st most">Ready, limits</span> Module M14</div>
+  <div><strong>Works now</strong>Instruments, holidays, charge schedules, orders with event history, news, audit log, data-sync log and a market-data status API.</div>
+  <div class="fs-need"><strong>Needed to finish</strong>Feature flags, a status page and on-call runbooks. <strong>Action now:</strong> load the holiday lists, since none are loaded.</div>
+</div>
+<div class="tw"><table>
+<tr><th style="width:30%">Task</th><th>How</th></tr>
+<tr><td>Start the system</td><td><code>cd backend</code>, then <code>python manage.py runserver</code>. This also runs the market feed (live tick stream, 1-minute bars, order fills, square-off, news, and the end-of-day update at 16:00 IST).</td></tr>
+<tr><td>Load holidays (every December)</td><td><code>python manage.py load_holidays nse-2027.csv</code>, with a CSV of <code>date,name</code> rows taken from the official NSE circular.</td></tr>
+<tr><td>Add a stock</td><td>Admin → Instruments → Add: symbol, name, sector, and the source tickers, for example <code>{"yahoo": "TATASTEEL.NS"}</code>. Then run <code>python manage.py ingest_history --symbols TATASTEEL --full</code>.</td></tr>
+<tr><td>Suspend a stock</td><td>Admin → Instruments → set its status. Orders are blocked while it isn't Active.</td></tr>
+<tr><td>Set market cap</td><td>Admin → Instruments → the "Market cap cr" field.</td></tr>
+<tr><td>Update default charges</td><td>Admin → Charge schedules → add a new schedule with an effective date and a source note. The newest schedule in effect is used.</td></tr>
+<tr><td>Check data freshness</td><td>Admin → Sync runs, or <code>GET /api/v1/admin/market/status</code>. A failed run shows <em>ok = false</em> with its error message.</td></tr>
+<tr><td>Investigate an order</td><td>Admin → Orders shows the full event history (read-only). Admin → Audit logs shows sign-ins, settings changes and other actions.</td></tr>
+<tr><td>Fix a news tag</td><td>Admin → News items → edit the category or sentiment.</td></tr>
+<tr><td>Run tests</td><td><code>python manage.py test apps</code> (38 tests).</td></tr>
+</table></div>
+</div>
+
+<h2 id="rules">B16. Simulator rules</h2>
+<div class="tw"><table>
+<tr><th style="width:28%">Situation</th><th>What the server does</th></tr>
+<tr><td>Market order</td><td>Fills at the latest live tick when it is fresh. Otherwise it uses the latest 1-minute price, refreshed first if it is older than 90 seconds during market hours. When the market is closed, it uses the last close and says so.</td></tr>
+<tr><td>Limit order at or better than the market</td><td>Fills immediately at the market price.</td></tr>
+<tr><td>Limit or stop-loss order away from the market</td><td>Rests as <em>Open</em>. It fills when a 1-minute bar crosses your price during the session.</td></tr>
+<tr><td>Open order at the close</td><td>Cancelled. Orders are valid for one day only (DAY validity).</td></tr>
+<tr><td>Intraday (MIS)</td><td>Accepted 09:15–15:20 IST. At 15:20, pending MIS orders are cancelled and open MIS positions are sold at market.</td></tr>
+<tr><td>Not enough cash, or selling more than you hold</td><td>Rejected, with the reason shown in your order list. Short selling isn't simulated.</td></tr>
+<tr><td>Double-click or network retry</td><td>Never creates a second order: each confirmation carries a unique key.</td></tr>
+<tr><td>Charges</td><td>Calculated from your rates (or the platform schedule) on every fill.</td></tr>
+<tr><td>P&L</td><td>Uses weighted-average cost. Buy-side charges are released in proportion on partial exits, so realised P&L is always net of charges.</td></tr>
+</table></div>
+
+<h2 id="faq">B17. Troubleshooting</h2>
+<div class="tw"><table>
+<tr><th style="width:32%">Problem</th><th>What to do</th></tr>
+<tr><td>"Cannot reach the TrdoMode server"</td><td>Make sure <code>python manage.py runserver</code> is running.</td></tr>
+<tr><td>"The server has no market data yet"</td><td>Run <code>python manage.py setup_trdomode</code> once.</td></tr>
+<tr><td>Badge shows "Delayed" or "Stored" instead of "Live" during market hours</td><td>The live stream has stopped or reconnected. "Delayed" means 1-minute bars are still arriving. If it stays "Stored", the feed has stopped: check the server terminal and Admin → Sync runs.</td></tr>
+<tr><td>Market badge says open on a holiday</td><td>Load the official holiday list (see B15).</td></tr>
+<tr><td>"Intraday (MIS) orders are accepted only…"</td><td>It's outside 09:15–15:20 IST. Use Delivery (CNC).</td></tr>
+<tr><td>News stopped updating</td><td>Admin → Sync runs shows failed news runs. Google News sometimes refuses connections; the next 15-minute cycle retries.</td></tr>
+<tr><td>Signed out unexpectedly</td><td>Sessions last 7 days, and signing out on another tab signs out everywhere. Sign in again; your data is safe on the server.</td></tr>
+<tr><td>"Too many requests"</td><td>Wait a minute. Sign-in is limited to 10 attempts per minute.</td></tr>
+</table></div>
+
+<p style="margin-top:36px;font-size:12px;color:var(--muted)">TrdoMode · status and user manual · 09 Nov 2026. Simulated trading on real market data. Not investment advice.</p>
+</div>
+</body>
+</html>

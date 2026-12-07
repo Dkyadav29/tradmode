@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrdoMode User Manual</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1c2230; --muted: #5d6779; --line: #e2e6ee; --card: #f6f8fb; --edge: #b9c2d2;
+    --accent: #2f6fde; --accent-bg: #e8f0fd; --up: #14814f; --up-bg: #e4f4ec; --down: #c03838; --down-bg: #fbe9e9;
+    --warn: #9a6400; --warn-bg: #fbf1de; --code: #eef1f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #11151c; --fg: #e3e7ee; --muted: #9aa4b5; --line: #262d39; --card: #171c25; --edge: #3a4456;
+      --accent: #6d9ef5; --accent-bg: #1a2740; --up: #4cc38a; --up-bg: #15291f; --down: #ef7171; --down-bg: #331a1c;
+      --warn: #e0a84a; --warn-bg: #2f2615; --code: #1e2430;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #11151c; --fg: #e3e7ee; --muted: #9aa4b5; --line: #262d39; --card: #171c25; --edge: #3a4456;
+    --accent: #6d9ef5; --accent-bg: #1a2740; --up: #4cc38a; --up-bg: #15291f; --down: #ef7171; --down-bg: #331a1c;
+    --warn: #e0a84a; --warn-bg: #2f2615; --code: #1e2430;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 48px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 22px 0 6px; }
+  p, li { margin: 6px 0; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .where { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  a { color: var(--accent); }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: 13px; overflow-wrap: anywhere; }
+  pre { background: var(--code); padding: 10px 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+  ol, ul { padding-left: 22px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  .tablewrap { overflow-x: auto; }
+  .note { background: var(--card); border-left: 3px solid var(--accent); padding: 8px 12px; border-radius: 4px; margin: 12px 0; }
+  .warn { border-left-color: var(--warn); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; columns: 2; column-gap: 28px; }
+  .toc a { display: block; text-decoration: none; padding: 2px 0; font-size: 14px; }
+  @media (max-width: 600px) { .toc { columns: 1; } }
+
+  /* flow strips: one per module */
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 12px 0 14px; }
+  .flow .st { flex: 1 1 130px; background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: 7px 9px; font-size: 13px; line-height: 1.35; position: relative; }
+  .flow .st b { display: block; color: var(--accent); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 2px; }
+  .flow .ar { align-self: center; color: var(--muted); font-size: 16px; }
+  @media (max-width: 600px) { .flow { flex-direction: column; } .flow .ar { transform: rotate(90deg); } }
+
+  /* figures */
+  figure { margin: 14px 0 18px; }
+  .fig { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 8px; }
+  .fig svg { display: block; width: 100%; min-width: 680px; height: auto; }
+  figcaption { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  svg .bx { fill: var(--card); stroke: var(--edge); stroke-width: 1.2; }
+  svg .ok { fill: var(--up-bg); stroke: var(--up); }
+  svg .bad { fill: var(--down-bg); stroke: var(--down); }
+  svg .wt { fill: var(--warn-bg); stroke: var(--warn); }
+  svg .hi { fill: var(--accent-bg); stroke: var(--accent); }
+  svg text { fill: var(--fg); font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  svg text.h { font-weight: 700; }
+  svg text.m { fill: var(--muted); font-size: 11px; }
+  svg .ln { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  svg .ah { fill: var(--muted); }
+
+  /* wireframe */
+  .wf { border: 1px dashed var(--edge); border-radius: 8px; padding: 8px; display: grid; gap: 6px; font-size: 12.5px; }
+  .wf div { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  .wf .t { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; display: block; }
+  .wf-trade { grid-template-columns: 2fr 1fr; }
+  .wf-trade .full { grid-column: 1 / -1; }
+  @media (max-width: 600px) { .wf-trade { grid-template-columns: 1fr; } }
+  footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>TrdoMode User Manual</h1>
+<p class="sub">Every module, step by step, with flow diagrams · updated 24 Nov 2026</p>
+
+<div class="note"><strong>What TrdoMode is.</strong> A practice and research app for Indian (NSE) and US stocks. Prices and news are real. Orders are <strong>simulated</strong> (paper trading): no real money moves unless you connect a broker and switch on live orders yourself. Nothing in the app is investment advice. The diagrams in this manual are drawings of how things work, not screenshots.</div>
+
+<nav class="toc" aria-label="Contents">
+  <a href="#start">1. Start the app</a>
+  <a href="#overview">2. How the system works</a>
+  <a href="#account">3. Account and sign-in</a>
+  <a href="#layout">4. The screen layout</a>
+  <a href="#search">5. Find any stock</a>
+  <a href="#setup">6. Trade Setup: when to buy, sell or wait</a>
+  <a href="#buysell">7. How to buy and sell (full flow)</a>
+  <a href="#example">8. A complete trade, start to finish</a>
+  <a href="#dashboard">9. Dashboard</a>
+  <a href="#markets">10. Markets</a>
+  <a href="#screener">11. Stock Screener</a>
+  <a href="#scanner">12. Strategy Scanner</a>
+  <a href="#trade">13. Manual Trading screen</a>
+  <a href="#analysis">14. AI Historical Analysis</a>
+  <a href="#models">15. The AI models explained</a>
+  <a href="#quant">16. Quant Lab (AI strategy engine)</a>
+  <a href="#accuracy">17. Accuracy: what to trust</a>
+  <a href="#portfolio">18. Portfolio</a>
+  <a href="#journal">19. Trade Journal &amp; Trade Review</a>
+  <a href="#news">20. Market News</a>
+  <a href="#backtest">21. Backtesting</a>
+  <a href="#risk">22. Risk Analysis</a>
+  <a href="#reports">23. Reports</a>
+  <a href="#brokers">24. Broker Accounts (real orders)</a>
+  <a href="#settings">25. Settings</a>
+  <a href="#routine">26. A daily routine</a>
+  <a href="#admin">27. Administrator guide</a>
+  <a href="#glossary">28. Glossary</a>
+  <a href="#faq">29. Troubleshooting</a>
+</nav>
+
+<!-- ======================================================================= -->
+<h2 id="start">1. Start the app</h2>
+<p>Run these in a terminal from the project folder:</p>
+<pre>cd backend
+.\.venv\Scripts\python.exe manage.py runserver</pre>
+<p>Open <code>http://127.0.0.1:8000</code> in your browser and keep the terminal open. In development, <code>runserver</code> also runs the <strong>market feed</strong>: live prices, 1-minute bars, order fills, intraday square-off, news, and the end-of-day update at 16:00 IST.</p>
+<p>The server shows the built website from the <code>dist</code> folder. After the app code changes, rebuild it once from the project folder with <code>npm run build</code> (or run <code>npm run dev</code> for a development copy at <code>http://localhost:5173</code>).</p>
+<p>First time only: <code>.\.venv\Scripts\python.exe manage.py setup_trdomode</code> loads stocks and price history, then <code>load_nse_equities</code> makes all NSE stocks searchable.</p>
+
+<!-- ======================================================================= -->
+<h2 id="overview">2. How the system works</h2>
+<figure>
+<div class="fig">
+<svg viewBox="0 0 760 250" role="img" aria-label="System overview: data sources feed the backend, which serves the browser app">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+  <text x="10" y="18" class="h">Data sources</text>
+  <rect class="bx" x="10" y="28" width="190" height="46" rx="6"/><text x="20" y="48">Price source (Yahoo / Kite)</text><text x="20" y="64" class="m">daily, 1-minute, live ticks</text>
+  <rect class="bx" x="10" y="84" width="190" height="46" rx="6"/><text x="20" y="104">NSE listed-company file</text><text x="20" y="120" class="m">~2,640 stocks for search</text>
+  <rect class="bx" x="10" y="140" width="190" height="46" rx="6"/><text x="20" y="160">Google News RSS</text><text x="20" y="176" class="m">headlines every 15 min</text>
+  <rect class="bx" x="10" y="196" width="190" height="46" rx="6"/><text x="20" y="216">Your broker (optional)</text><text x="20" y="232" class="m">Zerodha, Upstox, Dhan, Alpaca</text>
+
+  <text x="270" y="18" class="h">Server (Django + database)</text>
+  <rect class="hi" x="270" y="28" width="220" height="214" rx="8"/>
+  <text x="284" y="52">• Market feed (every 60 s)</text>
+  <text x="284" y="76">• Price database (6 years daily)</text>
+  <text x="284" y="100">• Order engine (paper trading)</text>
+  <text x="284" y="124">• Charges calculator (STT, GST…)</text>
+  <text x="284" y="148">• Quant Lab engine (research,</text>
+  <text x="296" y="164">decisions, risk limits)</text>
+  <text x="284" y="188">• Accounts, journal, audit log</text>
+  <text x="284" y="212">• Admin panel (/admin)</text>
+
+  <text x="560" y="18" class="h">Your browser</text>
+  <rect class="bx" x="560" y="28" width="190" height="100" rx="6"/><text x="572" y="48">Pages: Dashboard, Markets,</text><text x="572" y="66">Screener, Trading, Portfolio,</text><text x="572" y="84">Journal, News, Reports…</text><text x="572" y="110" class="m">live updates, no reload</text>
+  <rect class="bx" x="560" y="140" width="190" height="102" rx="6"/><text x="572" y="160">In-browser AI:</text><text x="572" y="178">similarity search, 7 models,</text><text x="572" y="196">backtester, strategy scanner,</text><text x="572" y="214">risk maths</text><text x="572" y="232" class="m">runs on the loaded prices</text>
+
+  <path class="ln" d="M200,51 H268" marker-end="url(#a1)"/>
+  <path class="ln" d="M200,107 H268" marker-end="url(#a1)"/>
+  <path class="ln" d="M200,163 H268" marker-end="url(#a1)"/>
+  <path class="ln" d="M200,219 H268" marker-start="url(#a1)" marker-end="url(#a1)"/>
+  <path class="ln" d="M490,78 H558" marker-start="url(#a1)" marker-end="url(#a1)"/>
+  <path class="ln" d="M490,190 H558" marker-start="url(#a1)" marker-end="url(#a1)"/>
+</svg>
+</div>
+<figcaption>Prices and news come into the server; the server runs orders and the Quant Lab; the browser shows pages and runs the lighter AI tools.</figcaption>
+</figure>
+
+<!-- ======================================================================= -->
+<h2 id="account">3. Account and sign-in</h2>
+<div class="flow">
+  <div class="st"><b>Step 1</b>Open the site, choose <strong>Create account</strong></div><span class="ar">→</span>
+  <div class="st"><b>Step 2</b>Name, email, password (10+ characters)</div><span class="ar">→</span>
+  <div class="st"><b>Step 3</b>Tick privacy box, press <strong>Create account</strong></div><span class="ar">→</span>
+  <div class="st"><b>Result</b>₹10,00,000 practice cash (India) and $100,000 (US)</div>
+</div>
+<p>Next time choose <strong>Sign in</strong>; you stay signed in for 7 days on that browser. On a shared computer use <strong>Sign out</strong> in the profile menu. Admin login (<code>/admin</code>) uses a superuser; reset its password with <code>manage.py changepassword &lt;email&gt;</code>.</p>
+
+<!-- ======================================================================= -->
+<h2 id="layout">4. The screen layout</h2>
+<div class="wf" style="grid-template-columns: 170px 1fr;">
+  <div style="grid-column: 1 / -1;"><span class="t">Top bar</span>🔍 Search (Ctrl+K) · NIFTY 50 +0.4% · SENSEX +0.3% · Market open · ● Live · India ₹ | US $ · Manual | AI Analysis · 🔔 ☾ profile</div>
+  <div><span class="t">Sidebar</span>Dashboard · Markets · Stock Screener · Strategy Scanner · Manual Trading · AI Historical Analysis · Quant Lab · Portfolio · Trade Journal · Market News · Backtesting · Risk Analysis · Reports · Broker Accounts · Settings<br><br><span class="t">Paper trading panel</span>Equity · Cash · Today's P&amp;L</div>
+  <div><span class="t">Page area</span>The selected module</div>
+</div>
+<div class="tablewrap"><table>
+  <tr><th>Part</th><th>What it does</th></tr>
+  <tr><td>Search (<code>Ctrl+K</code>)</td><td>Find any NSE stock (section 5).</td></tr>
+  <tr><td>Index ticker</td><td>Main indices with today's change (NIFTY 50, SENSEX, NIFTY BANK, NIFTY IT; S&amp;P 500, Nasdaq, Dow, Nasdaq-100).</td></tr>
+  <tr><td>Market status</td><td>Open, pre-open or closed, with the reason. IST for India, ET for the US.</td></tr>
+  <tr><td>Source badge</td><td><strong>Live</strong> = ticks arriving about once a second. <strong>Delayed</strong> = refreshed from 1-minute bars. <strong>Stored</strong> = last saved price with its time.</td></tr>
+  <tr><td>India ₹ / US $</td><td>Switches the whole app: stocks, currency, session times, charges and a separate practice account.</td></tr>
+  <tr><td>Manual / AI Analysis</td><td>Chooses where search opens a stock.</td></tr>
+  <tr><td>Bell · ☾ · profile</td><td>Notifications (fills, square-offs), light/dark theme, profile menu (Portfolio, Settings, Reset paper account, Sign out).</td></tr>
+</table></div>
+
+<!-- ======================================================================= -->
+<h2 id="search">5. Find any stock</h2>
+<div class="flow">
+  <div class="st"><b>Type</b>Symbol, name, sector or ISIN (e.g. <code>IRFC</code>, <code>tata</code>)</div><span class="ar">→</span>
+  <div class="st"><b>Results</b>All ~2,640 NSE stocks, best match first</div><span class="ar">→</span>
+  <div class="st"><b>Pick</b>Click, or arrow keys + Enter</div><span class="ar">→</span>
+  <div class="st"><b>Loads</b>"Open" stocks download 6 years of daily prices (~1 s)</div><span class="ar">→</span>
+  <div class="st"><b>Use it</b>Chart, analyse, buy, sell, backtest</div>
+</div>
+<div class="note"><strong>App stocks vs other stocks.</strong> 16 Indian and 16 US large caps are <em>app stocks</em> with live ticks and 1-minute charts. All other stocks have <strong>daily prices</strong>; you can still buy and sell them (market orders use a fresh 1-minute price; limit/stop orders fill from 1-minute bars the feed fetches for that stock). For small stocks, the latest day can be one session late. Press <strong>☆</strong> next to a stock's name to add it to your watchlist.</div>
+
+<!-- ======================================================================= -->
+<h2 id="setup">6. Trade Setup: when to buy, sell or wait</h2>
+<p class="where">Manual Trading → right column, top card <strong>Trade setup</strong></p>
+<p>Open any stock and this card gives one clear answer — <strong>BUY</strong>, <strong>SELL</strong>, <strong>AVOID</strong> or <strong>WAIT</strong> — with the reasons in plain words. For BUY it also gives the entry price, stop-loss, target and quantity. It uses one fixed rule for every stock (it is not tuned to make a stock's past look good), so its past record is an honest check.</p>
+<figure>
+<div class="fig">
+<svg viewBox="0 0 760 390" role="img" aria-label="Trade Setup decision flow: trend check, RSI check and past-record check lead to BUY, SELL, AVOID or WAIT">
+  <defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+  <rect class="bx" x="10" y="10" width="170" height="56" rx="6"/><text x="20" y="32" class="h">1 Open a stock</text><text x="20" y="52">Manual Trading</text>
+  <rect class="hi" x="200" y="10" width="270" height="56" rx="6"/><text x="210" y="32" class="h">2 Trend check (daily)</text><text x="210" y="52">price vs 50-day vs 200-day average</text>
+  <path class="ln" d="M180,38 H198" marker-end="url(#a7)"/>
+  <path class="ln" d="M335,66 V84"/><path class="ln" d="M95,84 H690"/>
+  <path class="ln" d="M95,84 V106" marker-end="url(#a7)"/><path class="ln" d="M325,84 V106" marker-end="url(#a7)"/><path class="ln" d="M690,84 V106" marker-end="url(#a7)"/>
+  <text x="102" y="100" class="m">DOWN</text><text x="332" y="100" class="m">SIDEWAYS</text><text x="697" y="100" class="m">UP</text>
+
+  <rect class="bx" x="10" y="108" width="170" height="56" rx="6"/><text x="20" y="130" class="h">Do you hold it?</text><text x="20" y="150">(delivery shares)</text>
+  <rect class="wt" x="240" y="108" width="170" height="56" rx="6"/><text x="250" y="130" class="h">WAIT</text><text x="250" y="150">no clear direction</text>
+  <rect class="hi" x="555" y="108" width="195" height="56" rx="6"/><text x="565" y="130" class="h">3 Momentum check</text><text x="565" y="150">is RSI between 40 and 70?</text>
+
+  <path class="ln" d="M60,164 V198" marker-end="url(#a7)"/><text x="66" y="186" class="m">yes</text>
+  <path class="ln" d="M150,164 V180 H285 V198" marker-end="url(#a7)"/><text x="230" y="176" class="m">no</text>
+  <rect class="bad" x="10" y="200" width="170" height="56" rx="6"/><text x="20" y="222" class="h">SELL</text><text x="20" y="242">exit your holding</text>
+  <rect class="bad" x="200" y="200" width="170" height="56" rx="6"/><text x="210" y="222" class="h">AVOID</text><text x="210" y="242">don't buy in a down-trend</text>
+
+  <path class="ln" d="M580,164 V180 H470 V198" marker-end="url(#a7)"/><text x="480" y="176" class="m">no</text>
+  <path class="ln" d="M690,164 V198" marker-end="url(#a7)"/><text x="696" y="186" class="m">yes</text>
+  <rect class="wt" x="395" y="200" width="150" height="64" rx="6"/><text x="405" y="222" class="h">WAIT</text><text x="405" y="240">RSI over 70: overbought</text><text x="405" y="256">RSI under 40: weak</text>
+  <rect class="hi" x="555" y="200" width="195" height="64" rx="6"/><text x="565" y="222" class="h">4 Past record</text><text x="565" y="240">did this rule make money</text><text x="565" y="256">on this stock before?</text>
+
+  <path class="ln" d="M600,264 V282 H470 V300" marker-end="url(#a7)"/><text x="480" y="278" class="m">no</text>
+  <path class="ln" d="M690,264 V300" marker-end="url(#a7)"/><text x="696" y="288" class="m">yes</text>
+  <rect class="wt" x="395" y="302" width="150" height="56" rx="6"/><text x="405" y="324" class="h">WAIT</text><text x="405" y="344">rule lost money here</text>
+  <rect class="ok" x="555" y="302" width="195" height="80" rx="6"/><text x="565" y="322" class="h">BUY</text><text x="565" y="340">entry · stop −2 ATR · target</text><text x="565" y="356">+3 ATR · qty = 1% risk</text><text x="565" y="370" class="m">max hold 20 sessions</text>
+</svg>
+</div>
+<figcaption>How the Trade Setup card decides. ATR = the stock's typical daily move, so stops and targets fit each stock's volatility.</figcaption>
+</figure>
+
+<h3>What each part of the card means</h3>
+<div class="tablewrap"><table>
+  <tr><th>Card item</th><th>Meaning</th><th>What you do</th></tr>
+  <tr><td><strong>BUY / SELL / AVOID / WAIT</strong></td><td>Today's answer for this stock, with the reasons listed under it.</td><td>Act only on BUY or SELL.</td></tr>
+  <tr><td>Entry (buy near)</td><td>The live price.</td><td>Use a Limit order at or a little below this.</td></tr>
+  <tr><td>Stop-loss</td><td>Entry − 2 × ATR. Below this the idea is wrong.</td><td>Sell if the price trades below it.</td></tr>
+  <tr><td>Target</td><td>Entry + 3 × ATR (reward : risk = 1.5 : 1).</td><td>Book profit here.</td></tr>
+  <tr><td>Quantity</td><td>Shares so that hitting the stop loses about 1% of your account (capped by your cash).</td><td>Don't buy more than this.</td></tr>
+  <tr><td><strong>Fill order ticket</strong></td><td>Copies side, quantity, stop and target into the order ticket below.</td><td>Check, then Review → Confirm.</td></tr>
+  <tr><td>This rule on the stock in the past</td><td>Trades, win %, average result after 0.25% costs, compared with buying on any random day. Click <em>Last 5 trades</em> for dates.</td><td>If the rule did no better than random here, be careful.</td></tr>
+</table></div>
+<div class="note warn"><strong>Honest accuracy.</strong> On 408 stocks (2020–2026, about 19,000 past trades) the rule won <strong>47%</strong> of trades vs 46% for random entry, and averaged <strong>+0.56%</strong> per trade vs +0.36%. It does <em>not</em> predict direction — more than half of trades lose. It makes money only by keeping losses small (stop-loss) and letting wins reach the target. If you skip the stop, it stops working. Simulated trading; not investment advice.</div>
+
+<!-- ======================================================================= -->
+<h2 id="buysell">7. How to buy and sell (full flow)</h2>
+<p>All orders are placed in <a href="#trade">Manual Trading</a>. This section shows what happens from the moment you press Buy until the order is finished.</p>
+
+<figure>
+<div class="fig">
+<svg viewBox="0 0 760 440" role="img" aria-label="Order lifecycle from order ticket to executed, open, cancelled or rejected">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+  <!-- row 1 -->
+  <rect class="bx" x="10" y="12" width="170" height="70" rx="6"/><text x="20" y="32" class="h">1 Order ticket</text><text x="20" y="50">Buy/Sell · Market/Limit/SL</text><text x="20" y="68">Delivery/Intraday · qty</text>
+  <rect class="bx" x="200" y="12" width="170" height="70" rx="6"/><text x="210" y="32" class="h">2 Stop, target, reason</text><text x="210" y="50">optional; shown on chart,</text><text x="210" y="68">reason goes to journal</text>
+  <rect class="bx" x="390" y="12" width="170" height="70" rx="6"/><text x="400" y="32" class="h">3 Cost panel</text><text x="400" y="50">charges, breakeven,</text><text x="400" y="68">P&amp;L at stop/target, R:R</text>
+  <rect class="bx" x="580" y="12" width="170" height="70" rx="6"/><text x="590" y="32" class="h">4 Review → Confirm</text><text x="590" y="50">one unique key per order:</text><text x="590" y="68">double-click can't repeat it</text>
+  <path class="ln" d="M180,47 H198" marker-end="url(#a2)"/><path class="ln" d="M370,47 H388" marker-end="url(#a2)"/><path class="ln" d="M560,47 H578" marker-end="url(#a2)"/>
+  <!-- row 2 -->
+  <rect class="hi" x="390" y="112" width="360" height="92" rx="6"/>
+  <text x="400" y="132" class="h">5 Server checks</text>
+  <text x="400" y="150">• stock listed and Active (not suspended)</text>
+  <text x="400" y="167">• Intraday only 09:15–15:20 IST · a price exists</text>
+  <text x="400" y="184">• Buy: enough cash for value + charges</text>
+  <text x="400" y="200">• Sell: you hold enough shares (no short selling)</text>
+  <path class="ln" d="M665,82 V110" marker-end="url(#a2)"/>
+  <rect class="bad" x="10" y="122" width="300" height="72" rx="6"/>
+  <text x="20" y="142" class="h">REJECTED</text><text x="20" y="160">a check failed; the reason is shown</text><text x="20" y="178">in your order list. No money moves.</text>
+  <path class="ln" d="M390,158 H312" marker-end="url(#a2)"/><text x="330" y="150" class="m">fails</text>
+  <!-- row 3 -->
+  <path class="ln" d="M570,204 V226" /><path class="ln" d="M470,226 H670" /><path class="ln" d="M470,226 V248" marker-end="url(#a2)"/><path class="ln" d="M670,226 V248" marker-end="url(#a2)"/>
+  <text x="580" y="220" class="m">can it fill now?</text>
+  <rect class="ok" x="390" y="250" width="160" height="74" rx="6"/><text x="400" y="270" class="h">EXECUTED now</text><text x="400" y="288">Market order, or your</text><text x="400" y="304">limit/stop is already hit</text><text x="400" y="319" class="m">fill = latest price</text>
+  <rect class="wt" x="590" y="250" width="160" height="74" rx="6"/><text x="600" y="270" class="h">OPEN (resting)</text><text x="600" y="288">limit/stop not reached</text><text x="600" y="304">yet; waits in order book</text><text x="600" y="319" class="m">valid for today only</text>
+  <!-- row 4 -->
+  <path class="ln" d="M670,324 V346"/><path class="ln" d="M90,346 H670"/>
+  <path class="ln" d="M90,346 V366" marker-end="url(#a2)"/><path class="ln" d="M340,346 V366" marker-end="url(#a2)"/><path class="ln" d="M590,346 V366" marker-end="url(#a2)"/>
+  <text x="430" y="341" class="m">the feed checks every new 1-minute bar</text>
+  <rect class="ok" x="10" y="368" width="230" height="64" rx="6"/><text x="20" y="388" class="h">EXECUTED later</text><text x="20" y="406">a 1-minute bar crosses your</text><text x="20" y="422">price; you get a notification</text>
+  <rect class="bx" x="260" y="368" width="230" height="64" rx="6"/><text x="270" y="388" class="h">CANCELLED</text><text x="270" y="406">you cancel it, or the session</text><text x="270" y="422">ends (DAY order); MIS at 15:20</text>
+  <rect class="bad" x="510" y="368" width="240" height="64" rx="6"/><text x="520" y="388" class="h">REJECTED at trigger</text><text x="520" y="406">cash or shares were no longer</text><text x="520" y="422">enough when the price came</text>
+  <path class="ln" d="M470,324 V350" />
+</svg>
+</div>
+<figcaption>Order lifecycle. After EXECUTED, your position, cash, Portfolio, Journal and Reports update straight away.</figcaption>
+</figure>
+
+<h3>Buy step by step</h3>
+<ol>
+  <li>Open the stock (search, watchlist, Screener, Scanner or Quant Lab → <strong>Paper trade</strong>).</li>
+  <li>In the order ticket press <strong>Buy</strong>.</li>
+  <li>Choose the order type:
+    <ul>
+      <li><strong>Market</strong> – buy now at the latest price. Use when you want the shares straight away.</li>
+      <li><strong>Limit</strong> – buy only at your price or lower. Example: price ₹520, limit ₹510 → waits until it falls to ₹510.</li>
+      <li><strong>Stop-loss (SL)</strong> – buy when the price rises to the trigger (breakout entry). Example: trigger ₹540 → buys once ₹540 trades. An optional limit caps the price you pay.</li>
+    </ul>
+  </li>
+  <li>Choose the product (India): <strong>Delivery (CNC)</strong> to keep the shares any length of time, or <strong>Intraday (MIS)</strong> to close the same day (auto-sold at 15:20 IST).</li>
+  <li>Enter the quantity. The hint shows the most you can afford.</li>
+  <li>Add a <strong>stop-loss</strong> (where you admit you're wrong), a <strong>target</strong>, and a one-line reason.</li>
+  <li>Read the cost panel: total cost, breakeven price, loss at stop, gain at target, risk-to-reward. A good habit is to risk no more than 1% of equity per trade.</li>
+  <li>Press <strong>Review simulated buy</strong>, check, then <strong>Confirm</strong>.</li>
+</ol>
+
+<h3>Sell step by step</h3>
+<ol>
+  <li>Open a stock you hold (Portfolio → click the holding, or search).</li>
+  <li>Press <strong>Sell</strong>. The quantity hint shows how many shares you hold for that product.</li>
+  <li>Choose the type:
+    <ul>
+      <li><strong>Market</strong> – sell now.</li>
+      <li><strong>Limit</strong> – sell only at your price or higher (use for a <em>target</em>).</li>
+      <li><strong>Stop-loss</strong> – sell if the price falls to the trigger (use to <em>limit a loss</em>).</li>
+    </ul>
+  </li>
+  <li>Choose the same product you bought with (CNC shares are sold as CNC; MIS as MIS).</li>
+  <li>Review the cost panel (realised P&amp;L after charges), then <strong>Review simulated sell</strong> → <strong>Confirm</strong>.</li>
+</ol>
+<div class="note">Open sell orders <strong>reserve</strong> your shares: if you hold 100 and a stop-loss sell for 100 is resting, a second sell (for example a target limit) is refused until you cancel the first. So protect a holding with the stop-loss, and when you want to take profit, cancel it and sell. Short selling (selling shares you don't own) isn't simulated.</div>
+
+<h3>What a trade costs (India)</h3>
+<p>Every fill adds charges from your rates (Settings) or the platform schedule: brokerage, STT, exchange transaction fee, SEBI fee, stamp duty (buy side), GST (18% on brokerage + fees) and the DP charge on delivery sells. P&amp;L uses weighted-average cost and is always shown <strong>after</strong> charges.</p>
+
+<!-- ======================================================================= -->
+<h2 id="example">8. A complete trade, start to finish</h2>
+<p>A worked example using the Trade Setup card. Numbers are for illustration.</p>
+<div class="flow">
+  <div class="st"><b>Day 1 · Signal</b>Open stock → card shows <strong>BUY</strong>: entry ₹500, stop ₹480, target ₹530, qty 500</div><span class="ar">→</span>
+  <div class="st"><b>Fill</b>Press <strong>Fill order ticket</strong>: Buy · Limit ₹500 · Delivery · 500 · stop · target</div><span class="ar">→</span>
+  <div class="st"><b>Check</b>Cost panel: total cost, breakeven, loss at stop ≈ ₹10,000 (1%), gain at target</div><span class="ar">→</span>
+  <div class="st"><b>Confirm</b><strong>Review simulated buy</strong> → <strong>Confirm</strong> → EXECUTED or OPEN</div>
+</div>
+<div class="flow">
+  <div class="st"><b>Protect</b>Place a <strong>Sell · SL</strong> order: trigger ₹480, qty 500, Delivery</div><span class="ar">→</span>
+  <div class="st"><b>Each day</b>Orders last one day: re-place the stop each morning and check the card</div><span class="ar">→</span>
+  <div class="st"><b>Exit</b>First of: target ₹530 · stop ₹480 · 20 sessions passed · card turns <strong>SELL</strong></div><span class="ar">→</span>
+  <div class="st"><b>Learn</b>Portfolio shows P&amp;L after charges; write a lesson in the Journal</div>
+</div>
+<div class="note"><strong>Important.</strong> The stop-loss and target you type on a <em>buy</em> are your <strong>plan</strong>: they are drawn on the chart and saved in the journal, but the app does <strong>not</strong> sell automatically when they are reached. To protect a holding, place a separate <strong>Sell · SL</strong> order (it fills when the trigger trades). To take profit, cancel that stop and place a <strong>Sell · Limit</strong> at the target — open sell orders reserve your shares, so only one can rest at a time.</div>
+<h3>Taking profit at the target</h3>
+<ol>
+  <li>Portfolio → Open orders → <strong>Cancel</strong> the resting stop-loss sell.</li>
+  <li>Manual Trading → <strong>Sell</strong> · <strong>Limit</strong> · price = target · same quantity · Delivery → Review → Confirm.</li>
+  <li>If the price falls back instead, cancel the limit and put the stop back.</li>
+</ol>
+<h3>When the card says SELL for a stock you hold</h3>
+<ol>
+  <li>The trend has turned DOWN. Cancel any resting sell order first (it reserves the shares).</li>
+  <li>Press <strong>Fill order ticket (SELL …)</strong> — it fills your whole delivery quantity — then <strong>Review simulated sell</strong> → <strong>Confirm</strong>.</li>
+</ol>
+
+<!-- ======================================================================= -->
+<h2 id="dashboard">9. Dashboard</h2>
+<p class="where">Sidebar → Dashboard</p>
+<div class="flow">
+  <div class="st"><b>1</b>Summary: equity, cash, day change, overall return</div><span class="ar">→</span>
+  <div class="st"><b>2</b>Watchlist: click a stock to trade</div><span class="ar">→</span>
+  <div class="st"><b>3</b>Top gainers/losers, your holdings &amp; open orders</div><span class="ar">→</span>
+  <div class="st"><b>4</b>Recent news and your saved analyses</div>
+</div>
+
+<!-- ======================================================================= -->
+<h2 id="markets">10. Markets</h2>
+<p class="where">Sidebar → Markets</p>
+<div class="flow">
+  <div class="st"><b>1</b>Pick an index, timeframe (1D–Max) and interval</div><span class="ar">→</span>
+  <div class="st"><b>2</b>Breadth: stocks up vs down; day &amp; 52-week range</div><span class="ar">→</span>
+  <div class="st"><b>3</b>Sector performance (1D, 1M, …)</div><span class="ar">→</span>
+  <div class="st"><b>4</b>All stocks table → click to trade</div>
+</div>
+
+<!-- ======================================================================= -->
+<h2 id="screener">11. Stock Screener</h2>
+<p class="where">Sidebar → Stock Screener</p>
+<div class="flow">
+  <div class="st"><b>1 Filter</b>sector, price, RSI, above SMA 50, volume ≥1.3×, near 52-week high</div><span class="ar">→</span>
+  <div class="st"><b>2 Sort</b>click a column: returns, RSI, vs SMA 50, volatility</div><span class="ar">→</span>
+  <div class="st"><b>3 Act</b><strong>Trade</strong> → Manual Trading, or <strong>Analyse</strong> → AI Analysis</div>
+</div>
+<p>Works on the app stocks. Results are a technical snapshot, not a recommendation.</p>
+
+<!-- ======================================================================= -->
+<h2 id="scanner">12. Strategy Scanner</h2>
+<p class="where">Sidebar → Strategy Scanner</p>
+<div class="flow">
+  <div class="st"><b>1</b>Choose 1 of 17 strategies</div><span class="ar">→</span>
+  <div class="st"><b>2</b>Read entry rule, exit rule, best conditions; tune parameters</div><span class="ar">→</span>
+  <div class="st"><b>3</b>Each stock: Buy today / Exit today / In trade N days / No position</div><span class="ar">→</span>
+  <div class="st"><b>4</b><strong>Backtest</strong> it on that stock, then <strong>Trade</strong></div>
+</div>
+<div class="tablewrap"><table>
+  <tr><th>Family</th><th>Strategies</th><th>Works best when</th></tr>
+  <tr><td>Trend following</td><td>SMA crossover, Golden cross, EMA crossover, MACD crossover, Supertrend, ADX, Price vs MA</td><td>The market trends for weeks</td></tr>
+  <tr><td>Breakout</td><td>Donchian (Turtle), 52-week high, Bollinger breakout, Keltner</td><td>Price escapes a range with volume</td></tr>
+  <tr><td>Mean reversion</td><td>RSI oversold, RSI(2) pullback, Bollinger reversion, Stochastic</td><td>Sideways markets; dips in an up-trend</td></tr>
+  <tr><td>Momentum</td><td>Rate of change</td><td>Strong stocks keep leading</td></tr>
+  <tr><td>Volume</td><td>Volume-confirmed breakout</td><td>Big money is buying</td></tr>
+</table></div>
+<p>The <strong>signal matrix</strong> shows every strategy against every stock at once. Always backtest before trusting a signal.</p>
+
+<!-- ======================================================================= -->
+<h2 id="trade">13. Manual Trading screen</h2>
+<p class="where">Sidebar → Manual Trading, the <strong>Manual</strong> switch, or the Paper trading panel</p>
+<div class="wf wf-trade">
+  <div class="full"><span class="t">Header</span>RELIANCE ☆ · ₹2,948.20 +1.2% · Open · High · Low · Prev close · Volume · 52-week range</div>
+  <div style="min-height:150px"><span class="t">Chart</span>Timeframe 1D…Max · interval 1m…1d · indicators SMA, EMA, RSI, MACD, volume · your buy/sell markers · stop and target lines · hover/click a candle for details and news</div>
+  <div><span class="t">Trade setup</span><strong>BUY / SELL / AVOID / WAIT</strong> · entry · stop · target · qty · reasons · past record · <strong>Fill order ticket</strong><br><span class="t" style="margin-top:6px">Order ticket</span>Buy | Sell · Market | Limit | SL · Delivery | Intraday · Qty · Stop · Target · Reason<br><span class="t" style="margin-top:6px">Cost panel</span>Value · charges · breakeven · P&amp;L at stop/target · R:R · risk % of equity<br><strong>Review simulated buy</strong></div>
+  <div><span class="t">Forecast cone</span>5D/10D/20D/60D median path and 10–90% range · past direction accuracy</div>
+  <div><span class="t">Position · Order book</span>Your qty, average cost, P&amp;L · cancel open orders</div>
+  <div class="full"><span class="t">Expense calculator · News timeline</span>Charges for a trade without placing it · recent headlines for the stock</div>
+</div>
+<p>Start with the <a href="#setup">Trade setup</a> card at the top right: it tells you whether to act on this stock today. Chart tips: 1-minute data covers the last 5 sessions for app stocks; other stocks show daily candles. The forecast cone comes from the Ensemble model (section 15); check its <em>Direction right in past tests</em> figure — it is usually near 50%, so treat the cone as a range of possibilities, not a prediction.</p>
+
+<!-- ======================================================================= -->
+<h2 id="analysis">14. AI Historical Analysis</h2>
+<p class="where">Sidebar → AI Historical Analysis, or the <strong>AI Analysis</strong> switch</p>
+<p>Before a trade, it asks: <em>"When this stock looked like this before, what happened next?"</em></p>
+<figure>
+<div class="fig">
+<svg viewBox="0 0 760 200" role="img" aria-label="AI Historical Analysis pipeline">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+  <rect class="bx" x="8" y="12" width="136" height="88" rx="6"/><text x="16" y="32" class="h">1 Your trade</text><text x="16" y="50">stock, buy date,</text><text x="16" y="66">price, amount,</text><text x="16" y="82">hold H sessions</text>
+  <rect class="bx" x="156" y="12" width="136" height="88" rx="6"/><text x="164" y="32" class="h">2 Snapshot</text><text x="164" y="50">10 features on that</text><text x="164" y="66">date, using only</text><text x="164" y="82">earlier data</text>
+  <rect class="bx" x="304" y="12" width="136" height="88" rx="6"/><text x="312" y="32" class="h">3 Compare</text><text x="312" y="50">every past session:</text><text x="312" y="66">feature distance +</text><text x="312" y="82">price-shape match</text>
+  <rect class="bx" x="452" y="12" width="136" height="88" rx="6"/><text x="460" y="32" class="h">4 Matches</text><text x="460" y="50">keep those above</text><text x="460" y="66">min similarity</text><text x="460" y="82">(default 35%)</text>
+  <rect class="ok" x="600" y="12" width="152" height="88" rx="6"/><text x="608" y="32" class="h">5 What followed</text><text x="608" y="50">median return,</text><text x="608" y="66">% positive, range,</text><text x="608" y="82">vs benchmark</text>
+  <path class="ln" d="M144,56 H154" marker-end="url(#a3)"/><path class="ln" d="M292,56 H302" marker-end="url(#a3)"/><path class="ln" d="M440,56 H450" marker-end="url(#a3)"/><path class="ln" d="M588,56 H598" marker-end="url(#a3)"/>
+  <path class="ln" d="M520,100 V128" marker-end="url(#a3)"/>
+  <rect class="wt" x="400" y="130" width="250" height="58" rx="6"/><text x="410" y="150" class="h">Fewer than 5 matches?</text><text x="410" y="168">"Insufficient data" + a tested fix</text><text x="410" y="183" class="m">e.g. lower similarity to 30% (finds 9)</text>
+  <path class="ln" d="M676,100 V128" marker-end="url(#a3)"/>
+  <rect class="hi" x="660" y="130" width="92" height="58" rx="6"/><text x="668" y="150" class="h">+ 7 models</text><text x="668" y="168">section 13</text>
+  <rect class="bx" x="8" y="130" width="370" height="58" rx="6"/><text x="16" y="150" class="h">The 10 features</text><text x="16" y="168">5/20/60-day return · 20-day volatility · volume 5d/50d · price vs SMA 50</text><text x="16" y="183">SMA 20 vs 50 · RSI 14 · MACD histogram · benchmark 20-day return</text>
+</svg>
+</div>
+<figcaption>Similarity search. Each past session gets a similarity score that combines two things: how close its 10 features are to today's, and how closely its recent price shape matches today's.</figcaption>
+</figure>
+<h3>Step by step</h3>
+<ol>
+  <li>Enter the trade: stock, buy date (and time for the last 5 sessions), price, quantity or amount, holding period in sessions, optional stop % and target %.</li>
+  <li>Optionally set the comparison period (1M–5Y or All) and <strong>Matching settings</strong> (benchmark, minimum similarity, maximum matches).</li>
+  <li>Read <strong>What followed</strong> — the sample size matters: 8 matches is weak evidence, 40 is better.</li>
+  <li>Click <strong>Closest matches</strong> to see each past chart, what happened next and the news at the time.</li>
+  <li>Read <strong>Why these matches</strong> to see which features drove the similarity.</li>
+  <li>Check the <strong>AI model types</strong> table (next section).</li>
+  <li>The result is attached to your next order for that stock; compare later in Trade Review.</li>
+</ol>
+<p>If you enter a time before the 15:30 close, features use the previous completed session, so nothing from the future leaks in.</p>
+
+<!-- ======================================================================= -->
+<h2 id="models">15. The AI models explained</h2>
+<p>The <strong>AI model types</strong> table (AI Historical Analysis) and the <strong>forecast cone</strong> (Manual Trading) use seven models. All run in your browser on real prices, with no external AI service.</p>
+<figure>
+<div class="fig">
+<svg viewBox="0 0 760 270" role="img" aria-label="Four models are averaged into the ensemble; every model is scored by walk-forward testing">
+  <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+  <rect class="bx" x="10" y="10" width="190" height="40" rx="6"/><text x="20" y="34">k-nearest neighbours (30)</text>
+  <rect class="bx" x="10" y="60" width="190" height="40" rx="6"/><text x="20" y="84">Ridge regression</text>
+  <rect class="bx" x="10" y="110" width="190" height="40" rx="6"/><text x="20" y="134">Regime model</text>
+  <rect class="bx" x="10" y="160" width="190" height="40" rx="6"/><text x="20" y="184">Monte Carlo (2,000 paths)</text>
+  <path class="ln" d="M200,30 L236,88" marker-end="url(#a4)"/><path class="ln" d="M200,80 L236,96" marker-end="url(#a4)"/><path class="ln" d="M200,130 L236,110" marker-end="url(#a4)"/><path class="ln" d="M200,180 L236,118" marker-end="url(#a4)"/>
+  <rect class="hi" x="238" y="78" width="140" height="50" rx="6"/><text x="248" y="98" class="h">Ensemble</text><text x="248" y="116">average of the 4</text>
+  <rect class="bx" x="10" y="214" width="190" height="40" rx="6"/><text x="20" y="238">Logistic regression (P rise)</text>
+  <rect class="bx" x="238" y="214" width="140" height="40" rx="6"/><text x="248" y="238">Base rate (baseline)</text>
+  <path class="ln" d="M378,103 H418" marker-end="url(#a4)"/><path class="ln" d="M378,234 H400 V150 H418" marker-end="url(#a4)"/><path class="ln" d="M200,234 V262 H400 V234"/>
+  <rect class="ok" x="420" y="10" width="330" height="250" rx="8"/>
+  <text x="434" y="32" class="h">Walk-forward test (every model)</text>
+  <text x="434" y="56">1. Go back to a past date (40 dates,</text>
+  <text x="448" y="72">10 sessions apart)</text>
+  <text x="434" y="96">2. Train only on data known on that date</text>
+  <text x="434" y="120">3. Forecast the next H sessions</text>
+  <text x="434" y="144">4. Compare with what really happened</text>
+  <text x="434" y="168">5. Score: direction hit rate, error,</text>
+  <text x="448" y="184">% inside the 10–90% range, Brier</text>
+  <text x="434" y="208">6. Verdict vs Base rate:</text>
+  <text x="448" y="226">Beats / Same as / Worse than baseline</text>
+  <text x="434" y="250" class="m">no future data is ever used</text>
+</svg>
+</div>
+<figcaption>How the seven models fit together and how each is tested.</figcaption>
+</figure>
+<div class="tablewrap"><table>
+  <tr><th>Model</th><th>Type</th><th>How it works (simple)</th><th>Output</th></tr>
+  <tr><td><strong>Ensemble</strong></td><td>Combination</td><td>Averages k-NN, Ridge, Regime and Monte Carlo. Different assumptions cancel some of each other's errors.</td><td>Median, range, chance of rise</td></tr>
+  <tr><td><strong>k-nearest neighbours</strong></td><td>Similarity</td><td>Standardises the 10 features, finds the 30 past sessions most like today, and reports what happened after them.</td><td>Median, range, chance of rise</td></tr>
+  <tr><td><strong>Ridge regression</strong></td><td>Machine learning</td><td>A straight-line formula from the 10 features to the return over the next H sessions, with a penalty that stops it over-fitting. Range comes from its own past errors.</td><td>Median, range</td></tr>
+  <tr><td><strong>Logistic regression</strong></td><td>Machine learning</td><td>Learns the probability that the return over H sessions is positive.</td><td>Chance of rise only</td></tr>
+  <tr><td><strong>Regime model</strong></td><td>Statistical</td><td>Labels each day by trend (above/below the 200-day average) and volatility (low/medium/high), then reports outcomes from past days in today's regime.</td><td>Median, range, chance of rise</td></tr>
+  <tr><td><strong>Monte Carlo</strong></td><td>Simulation</td><td>Builds 2,000 possible futures by re-shuffling 5-day blocks of the last year's daily returns.</td><td>Distribution of outcomes</td></tr>
+  <tr><td><strong>Base rate</strong></td><td>Baseline</td><td>Ignores today completely: all past H-session returns of the stock. Any useful model must beat this.</td><td>The yardstick</td></tr>
+</table></div>
+<div class="note warn"><strong>How to read the results honestly.</strong> Stock direction is close to a coin flip over short horizons; most models land at 44–56% direction accuracy and often don't beat the base rate. The app shows this plainly. A model that claimed 90%+ would almost certainly be using future data by mistake. Use the models for <em>ranges and risk</em>, not for certainty. Prices are adjusted for splits and bonuses, not dividends.</div>
+
+<!-- ======================================================================= -->
+<h2 id="quant">16. Quant Lab (AI strategy engine)</h2>
+<p class="where">Sidebar → Quant Lab · tabs: Decisions · Research · Strategies · Accuracy &amp; latency · Risk limits</p>
+<p>The Quant Lab runs on the server. It <strong>searches</strong> for trading rules, <strong>tests</strong> them strictly, and only uses rules that passed every test and that an admin approved. Then each day it turns those rules into concrete trade plans with your risk limits applied.</p>
+
+<h3>How a strategy earns the right to trade (Research)</h3>
+<figure>
+<div class="fig">
+<svg viewBox="0 0 760 300" role="img" aria-label="Quant Lab research pipeline from candidate generation through gates and admin approval">
+  <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+  <rect class="bx" x="10" y="10" width="170" height="76" rx="6"/><text x="20" y="30" class="h">1 Generate</text><text x="20" y="48">9 rule families ×</text><text x="20" y="64">overlays × parameters</text><text x="20" y="80" class="m">only untested combos</text>
+  <rect class="bx" x="200" y="10" width="170" height="76" rx="6"/><text x="210" y="30" class="h">2 Backtest</text><text x="210" y="48">signal at close, fill next</text><text x="210" y="64">open; Indian charges +</text><text x="210" y="80">slippage + impact</text>
+  <rect class="bx" x="390" y="10" width="170" height="76" rx="6"/><text x="400" y="30" class="h">3 Walk-forward</text><text x="400" y="48">4 test folds inside the</text><text x="400" y="64">first 70% of history</text><text x="400" y="80" class="m">development period</text>
+  <rect class="bx" x="580" y="10" width="170" height="76" rx="6"/><text x="590" y="30" class="h">4 Holdout</text><text x="590" y="48">last 30% of history,</text><text x="590" y="64">never used to pick</text><text x="590" y="80">the strategy</text>
+  <path class="ln" d="M180,48 H198" marker-end="url(#a5)"/><path class="ln" d="M370,48 H388" marker-end="url(#a5)"/><path class="ln" d="M560,48 H578" marker-end="url(#a5)"/>
+  <path class="ln" d="M665,86 V108" marker-end="url(#a5)"/>
+  <rect class="hi" x="10" y="110" width="740" height="84" rx="6"/>
+  <text x="20" y="130" class="h">5 Twelve gates — all must pass</text>
+  <text x="20" y="150">≥30 out-of-sample trades · Sharpe ≥ 0.5 after costs · P(Sharpe &gt; 0) ≥ 90% · profit factor ≥ 1.15 · drawdown no worse than −25%</text>
+  <text x="20" y="168">deflated Sharpe ≥ 0.5 (counts every trial ever run) · holdout keeps ≥ 40% of development Sharpe · ≥ 3 of 4 positive folds</text>
+  <text x="20" y="186">beats buy-and-hold (or diversifies) · beats risk-free rate · no market regime Sharpe below −1 · neighbouring parameters also work</text>
+  <path class="ln" d="M190,194 V218" marker-end="url(#a5)"/><path class="ln" d="M570,194 V218" marker-end="url(#a5)"/>
+  <rect class="bad" x="10" y="220" width="360" height="70" rx="6"/><text x="20" y="240" class="h">REJECTED</text><text x="20" y="258">stored forever with the failing gate,</text><text x="20" y="274">so the same idea is never re-tried</text>
+  <rect class="wt" x="390" y="220" width="170" height="70" rx="6"/><text x="400" y="240" class="h">VALIDATED</text><text x="400" y="258">status PENDING:</text><text x="400" y="274">no signals yet</text>
+  <path class="ln" d="M560,255 H578" marker-end="url(#a5)"/>
+  <rect class="ok" x="580" y="220" width="170" height="70" rx="6"/><text x="590" y="240" class="h">ACTIVE</text><text x="590" y="258">after admin Approve;</text><text x="590" y="274">votes in Decisions</text>
+</svg>
+</div>
+<figcaption>Research cycle. Most candidates fail — that is the point: only robust, cost-adjusted rules get through.</figcaption>
+</figure>
+<p><strong>The 9 rule families</strong>: EMA crossover, time-series momentum, Donchian breakout, volatility squeeze, z-score mean reversion, RSI(2), low-volatility trend, volume breakout, and cross-sectional momentum. Each can add overlays: a market-regime filter, an ATR stop and a time stop.</p>
+
+<h3>How today's decision is made (Decisions)</h3>
+<figure>
+<div class="fig">
+<svg viewBox="0 0 760 236" role="img" aria-label="Quant Lab decision pipeline">
+  <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+  <rect class="bx" x="10" y="10" width="170" height="80" rx="6"/><text x="20" y="30" class="h">1 Data check</text><text x="20" y="48">latest completed</text><text x="20" y="64">session; stale data</text><text x="20" y="80">→ WAIT</text>
+  <rect class="bx" x="200" y="10" width="170" height="80" rx="6"/><text x="210" y="30" class="h">2 Strategy votes</text><text x="210" y="48">each ACTIVE strategy:</text><text x="210" y="64">BUY / HOLD / EXIT /</text><text x="210" y="80">no signal</text>
+  <rect class="bx" x="390" y="10" width="170" height="80" rx="6"/><text x="400" y="30" class="h">3 Context</text><text x="400" y="48">market &amp; stock regime,</text><text x="400" y="64">daily/weekly/monthly</text><text x="400" y="80">trend agreement</text>
+  <rect class="bx" x="580" y="10" width="170" height="80" rx="6"/><text x="590" y="30" class="h">4 Trade plan</text><text x="590" y="48">entry ≤ close + ¼ ATR</text><text x="590" y="64">stop = entry − k × ATR</text><text x="590" y="80">targets = 1R, 2R, 3R</text>
+  <path class="ln" d="M180,50 H198" marker-end="url(#a6)"/><path class="ln" d="M370,50 H388" marker-end="url(#a6)"/><path class="ln" d="M560,50 H578" marker-end="url(#a6)"/>
+  <path class="ln" d="M665,90 V114" marker-end="url(#a6)"/>
+  <rect class="hi" x="390" y="116" width="360" height="62" rx="6"/><text x="400" y="136" class="h">5 Your risk limits &amp; kill switch</text><text x="400" y="154">size by risk per trade; check exposure, sector,</text><text x="400" y="170">daily loss, drawdown, correlation, liquidity, confidence</text>
+  <path class="ln" d="M390,147 H372" marker-end="url(#a6)"/>
+  <rect class="ok" x="200" y="116" width="170" height="62" rx="6"/><text x="210" y="136" class="h">6 BUY / SELL / WAIT</text><text x="210" y="154">with every reason and</text><text x="210" y="170">invalidation conditions</text>
+  <path class="ln" d="M200,147 H182" marker-end="url(#a6)"/>
+  <rect class="bx" x="10" y="116" width="170" height="62" rx="6"/><text x="20" y="136" class="h">7 Scored later</text><text x="20" y="154">did Target 1 come</text><text x="20" y="170">before the stop?</text>
+  <rect class="bx" x="10" y="190" width="740" height="38" rx="6"/><text x="20" y="214">Confidence = statistical strength (P(Sharpe &gt; 0) on holdout) × strategy agreement × timeframe agreement × regime factor, capped at 99%</text>
+</svg>
+</div>
+<figcaption>Decision pipeline. Any breach of your risk limits turns BUY into WAIT; the Accuracy tab shows how past decisions really turned out.</figcaption>
+</figure>
+
+<h3>Using each tab</h3>
+<div class="tablewrap"><table>
+  <tr><th>Tab</th><th>What to do</th></tr>
+  <tr><td><strong>Decisions</strong></td><td>Choose <em>App stocks</em> or <em>Full research universe</em> (NIFTY 500; slower). Filter <em>Buy / sell only</em>. Click a row for the decision card: explanation, data freshness, regimes, trend on D/W/M, entry range, stop, targets 1/2/3, quantity, capital, charges, maximum planned loss, expected net reward, historical win rate with its 95% range, sample size, chance of Target 1 before stop, expected holding time, invalidation conditions and each strategy's vote. Press <strong>Paper trade</strong> to place it yourself in Manual Trading.</td></tr>
+  <tr><td><strong>Research</strong> (admin)</td><td>Set <strong>Candidates</strong> (5–400) and press <strong>Start run</strong>. Watch progress, then read <em>Why candidates fail</em> (which gate) and the experiment list (filter Validated / Rejected).</td></tr>
+  <tr><td><strong>Strategies</strong></td><td>Validated strategies ranked by holdout Sharpe after costs. Admin: <strong>Approve</strong> (PENDING → ACTIVE), <strong>Roll back</strong> to the previous version, or <strong>Retire</strong>. Parameters never change in place.</td></tr>
+  <tr><td><strong>Accuracy &amp; latency</strong></td><td>Every BUY is checked later: Target 1 first or stop first? Shows hit rate with 95% range, Brier score vs base rate (lower is better), and a calibration table: when the engine said 60%, did it happen about 60% of the time? Also server time per decision step.</td></tr>
+  <tr><td><strong>Risk limits</strong></td><td>Set risk per trade %, max position %, max portfolio exposure %, max per sector %, max daily loss %, max drawdown %, max correlation with a holding, max % of average daily volume, minimum confidence. Press <strong>Save limits</strong>. The <strong>Emergency kill switch</strong> stops all signals at once.</td></tr>
+</table></div>
+<p><em>WAIT for every stock is a valid answer</em>: no approved strategy has a setup that passes your limits today. If nothing is approved yet, everything stays WAIT until research is run and a strategy approved.</p>
+
+<!-- ======================================================================= -->
+<h2 id="accuracy">17. Accuracy: what to trust</h2>
+<p>Measured on real NSE prices, Nov 2020 – Nov 2026, 408 stocks (16 app stocks + 392 NIFTY 500), with costs, using only data available on each test date. Full details: <code>reports/TrdoMode-Accuracy-Report-2026-11-24.pdf</code>.</p>
+<div class="tablewrap"><table>
+  <tr><th>Part</th><th>What it predicts</th><th>Accuracy</th><th>Use it for</th></tr>
+  <tr><td>AI forecast models (7)</td><td>Up or down</td><td><strong>49–53%</strong> — no better than the baseline</td><td>Not for direction</td></tr>
+  <tr><td>AI forecast ranges</td><td>80% price range</td><td>Actual price inside <strong>74–85%</strong> of the time (k-NN 64–75%)</td><td>Stops, targets, risk</td></tr>
+  <tr><td>AI Historical Analysis</td><td>Direction · range · beats index</td><td>50.9% · <strong>90%</strong> in range · 46.8%</td><td>Range of outcomes</td></tr>
+  <tr><td>Trade Setup card</td><td>Trade wins</td><td><strong>47%</strong> (random 46%); +0.56% vs +0.36% per trade</td><td>A disciplined plan with fixed risk</td></tr>
+  <tr><td>Quant Lab</td><td>Strategies passing all gates</td><td><strong>0 of 299</strong> so far</td><td>No live signals until one passes</td></tr>
+</table></div>
+<div class="note warn"><strong>Direction can't be predicted reliably; risk can.</strong> No honest system calls stock direction with 90–99% accuracy — a test that shows that is almost always using future data by mistake. Limits of these numbers: today's NIFTY 500 list leaves out companies that dropped out (results look slightly better than reality), 2020–2026 was mostly a rising market, and 1–2 point differences are noise.</div>
+
+<!-- ======================================================================= -->
+<h2 id="portfolio">18. Portfolio</h2>
+<p class="where">Sidebar → Portfolio</p>
+<div class="flow">
+  <div class="st"><b>1 Summary</b>equity, cash, invested, unrealised &amp; realised P&amp;L (net), return</div><span class="ar">→</span>
+  <div class="st"><b>2 Holdings</b>qty, average cost, latest price, value, P&amp;L; click for detail</div><span class="ar">→</span>
+  <div class="st"><b>3 Charts</b>daily account value; allocation by stock and sector</div><span class="ar">→</span>
+  <div class="st"><b>4 Tabs</b>Open orders (cancel) · Transactions (filter) · Closed positions</div>
+</div>
+
+<!-- ======================================================================= -->
+<h2 id="journal">19. Trade Journal &amp; Trade Review</h2>
+<p class="where">Sidebar → Trade Journal; click an entry for its review</p>
+<div class="flow">
+  <div class="st"><b>1 Journal</b>every order with your reason and result; search &amp; filter</div><span class="ar">→</span>
+  <div class="st"><b>2 Review</b>your plan, the analysis and news you had, the price path after</div><span class="ar">→</span>
+  <div class="st"><b>3 Measure</b>best/worst move since entry, P&amp;L, costs</div><span class="ar">→</span>
+  <div class="st"><b>4 Learn</b>write lessons, press <strong>Save notes</strong></div>
+</div>
+
+<!-- ======================================================================= -->
+<h2 id="news">20. Market News</h2>
+<p class="where">Sidebar → Market News</p>
+<div class="flow">
+  <div class="st"><b>1 Scope</b>Stock · Market · All</div><span class="ar">→</span>
+  <div class="st"><b>2 Filter</b>sentiment, dates, text, categories</div><span class="ar">→</span>
+  <div class="st"><b>3 Chart</b>green/red/grey markers on the session that could react</div><span class="ar">→</span>
+  <div class="st"><b>4 Cards</b>publisher, tags, that day's move; <strong>Source</strong> opens the article</div>
+</div>
+<p>News after 15:30 IST counts for the next session. <em>Auto-tagged</em> means keyword rules chose the tag, so it can be wrong. A move on the same day shows timing, not cause.</p>
+
+<!-- ======================================================================= -->
+<h2 id="backtest">21. Backtesting</h2>
+<p class="where">Sidebar → Backtesting, or <strong>Backtest</strong> in Strategy Scanner</p>
+<div class="flow">
+  <div class="st"><b>1 Strategy</b>1 of 17, or Buy &amp; hold; set parameters</div><span class="ar">→</span>
+  <div class="st"><b>2 Setup</b>stocks, dates, benchmark, capital, position size</div><span class="ar">→</span>
+  <div class="st"><b>3 Rules</b>stop %, target %, slippage, out-of-sample share</div><span class="ar">→</span>
+  <div class="st"><b>4 Run</b>press <strong>Run backtest</strong></div><span class="ar">→</span>
+  <div class="st"><b>5 Judge</b>trust the <em>out-of-sample</em> result most</div>
+</div>
+<p>Results: equity curve vs benchmark, return, maximum drawdown, win rate, trades, charges, and the out-of-sample part separately. Signals are taken at the close and filled at the next open with your charges.</p>
+
+<!-- ======================================================================= -->
+<h2 id="risk">22. Risk Analysis</h2>
+<p class="where">Sidebar → Risk Analysis</p>
+<div class="flow">
+  <div class="st"><b>1 Metrics</b>exposure, volatility, beta, drawdown, largest position</div><span class="ar">→</span>
+  <div class="st"><b>2 Limits</b>exposure by stock/sector; loss if every stop hits</div><span class="ar">→</span>
+  <div class="st"><b>3 What-if</b>correlation; "market falls X%" scenario</div><span class="ar">→</span>
+  <div class="st"><b>4 Size</b>calculator: qty that risks a fixed % at your stop</div><span class="ar">→</span>
+  <div class="st"><b>5 Save</b>your thresholds; warnings when exceeded</div>
+</div>
+<p><strong>Position size formula:</strong> quantity = (equity × risk %) ÷ (entry − stop). Example: ₹10,00,000 × 1% = ₹10,000 risk; entry ₹500, stop ₹480 → 20 per share → 500 shares.</p>
+
+<!-- ======================================================================= -->
+<h2 id="reports">23. Reports</h2>
+<p class="where">Sidebar → Reports</p>
+<div class="flow">
+  <div class="st"><b>1 Totals</b>return, value, realised &amp; unrealised P&amp;L, turnover, charges %</div><span class="ar">→</span>
+  <div class="st"><b>2 Breakdowns</b>P&amp;L by month and stock; charges by type; average win/loss</div><span class="ar">→</span>
+  <div class="st"><b>3 Export</b><strong>CSV</strong> of trades or holdings for Excel</div>
+</div>
+<p>These are not tax statements.</p>
+
+<!-- ======================================================================= -->
+<h2 id="brokers">24. Broker Accounts (real orders)</h2>
+<p class="where">Sidebar → Broker Accounts</p>
+<div class="flow">
+  <div class="st"><b>1 Connect</b>Zerodha/Upstox (API app + login), Dhan (token), Alpaca (key; Paper or Live)</div><span class="ar">→</span>
+  <div class="st"><b>2 Sync</b>funds, holdings, positions, orders</div><span class="ar">→</span>
+  <div class="st"><b>3 Enable live</b>password + max per order + max per day + type <code>PLACE REAL ORDERS</code></div><span class="ar">→</span>
+  <div class="st"><b>4 Send</b>confirmation lets you pick Paper (default) or Broker</div><span class="ar">→</span>
+  <div class="st"><b>5 Stop</b><strong>Turn off live orders</strong> instantly; <strong>Disconnect</strong> deletes keys</div>
+</div>
+<div class="note warn"><strong>Real money.</strong> Live orders can lose money and can't be undone once filled. Live broker orders are limited to the app stocks. In India, API orders fall under SEBI's retail algo rules (static IP, 2FA, daily login). Zerodha/Upstox need a fresh login each morning.</div>
+
+<!-- ======================================================================= -->
+<h2 id="settings">25. Settings</h2>
+<ul>
+  <li><strong>Charge rates</strong>: match your broker's brokerage, STT, exchange fees, SEBI fee, stamp duty, GST and DP charge; check the preview, press <strong>Save rates</strong>. <strong>Use platform default</strong> goes back to the admin's schedule.</li>
+  <li><strong>Start page</strong>: Manual Trading (default) or Dashboard. <strong>Appearance</strong>: dark or light.</li>
+  <li><strong>Reset paper account</strong>: full cash, no holdings. <strong>Delete account</strong>: permanent (password needed).</li>
+</ul>
+
+<!-- ======================================================================= -->
+<h2 id="routine">26. A daily routine</h2>
+<div class="flow">
+  <div class="st"><b>Before 09:15</b>Dashboard + Market News; check watchlist</div><span class="ar">→</span>
+  <div class="st"><b>Find ideas</b>Trade Setup card on watchlist stocks; Quant Lab Decisions; Scanner "Signals today"; Screener</div><span class="ar">→</span>
+  <div class="st"><b>Check</b>AI Historical Analysis + Backtest out-of-sample</div><span class="ar">→</span>
+  <div class="st"><b>Size</b>Risk Analysis calculator (≤1% risk)</div><span class="ar">→</span>
+  <div class="st"><b>Act</b>Fill order ticket → Confirm; then place the Sell · SL stop order</div><span class="ar">→</span>
+  <div class="st"><b>After close</b>Portfolio, Journal lessons; weekly: Quant Accuracy</div>
+</div>
+
+<!-- ======================================================================= -->
+<h2 id="admin">27. Administrator guide</h2>
+<p>Run from <code>backend</code> as <code>.\.venv\Scripts\python.exe manage.py &lt;command&gt;</code>.</p>
+<div class="tablewrap"><table>
+  <tr><th>Task</th><th>How</th></tr>
+  <tr><td>First setup</td><td><code>setup_trdomode</code></td></tr>
+  <tr><td>Make all NSE stocks searchable (monthly)</td><td><code>load_nse_equities</code></td></tr>
+  <tr><td>Research universe (NIFTY 500)</td><td><code>load_index_universe --index nifty500</code>, then <code>ingest_history --workers 4</code></td></tr>
+  <tr><td>Holidays (every December)</td><td><code>load_holidays nse-2027.csv</code> (<code>date,name</code> rows from the NSE circular)</td></tr>
+  <tr><td>Refresh daily history</td><td><code>ingest_history</code> (<code>--symbols X --full</code> for one stock). Includes app, research and any traded stock.</td></tr>
+  <tr><td>Quant research / scoring</td><td>Quant Lab → Research, or <code>run_research</code>; <code>evaluate_decisions</code></td></tr>
+  <tr><td>Production feed</td><td>Switch off the in-process feed and run one <code>run_market_feed</code> process</td></tr>
+  <tr><td>Admin account</td><td><code>createsuperuser</code> / <code>changepassword &lt;email&gt;</code></td></tr>
+  <tr><td>Add a stock to the live app list</td><td><code>/admin</code> → Instruments → tick <em>Is active</em>, then <code>ingest_history --symbols X --full</code></td></tr>
+  <tr><td>Suspend a stock · default charges</td><td><code>/admin</code> → Instruments → status · Charge schedules → new schedule with effective date</td></tr>
+  <tr><td>Data freshness · orders · news tags</td><td><code>/admin</code> → Sync runs · Orders (event history), Audit logs · News items</td></tr>
+  <tr><td>Run tests</td><td><code>test apps</code> (53 tests)</td></tr>
+</table></div>
+
+<!-- ======================================================================= -->
+<h2 id="glossary">28. Glossary</h2>
+<div class="tablewrap"><table>
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td>CNC / MIS</td><td>Delivery (keep shares) / Intraday (closed the same day by 15:20 IST).</td></tr>
+  <tr><td>Limit / SL order</td><td>Fill only at your price or better / activate when a trigger price trades.</td></tr>
+  <tr><td>Breakeven</td><td>The price at which a trade covers all its charges.</td></tr>
+  <tr><td>R, R:R</td><td>R = money risked between entry and stop. R:R = reward ÷ risk (2R target = twice the risk).</td></tr>
+  <tr><td>ATR</td><td>Average True Range: the stock's typical daily move. Used to place stops.</td></tr>
+  <tr><td>Drawdown</td><td>Fall from the highest account value to a later low.</td></tr>
+  <tr><td>Sharpe ratio</td><td>Return per unit of risk (volatility). Above 1 is good after costs.</td></tr>
+  <tr><td>PSR / deflated Sharpe</td><td>Probability the true Sharpe is above zero; deflated Sharpe also corrects for how many strategies were tried, so luck is not mistaken for skill.</td></tr>
+  <tr><td>Out-of-sample / holdout</td><td>Data the model never saw while being built. The only honest test.</td></tr>
+  <tr><td>Walk-forward</td><td>Test repeatedly by moving forward in time, training only on the past.</td></tr>
+  <tr><td>Brier score</td><td>Error of probability forecasts (0 = perfect). Must be lower than the base rate's.</td></tr>
+  <tr><td>Trend (Trade Setup)</td><td>UP = price above the 50-day average, which is above the 200-day average; DOWN = the reverse; otherwise sideways.</td></tr>
+  <tr><td>Regime</td><td>Market state: bullish/bearish trend and low/high volatility.</td></tr>
+  <tr><td>Beta</td><td>How much a stock moves with the index (1.2 = 20% more than the index).</td></tr>
+  <tr><td>RSI, SMA, EMA, MACD</td><td>Common indicators: momentum (RSI 0–100), simple/exponential moving averages, trend momentum (MACD).</td></tr>
+</table></div>
+
+<!-- ======================================================================= -->
+<h2 id="faq">29. Troubleshooting</h2>
+<div class="tablewrap"><table>
+  <tr><th>Problem</th><th>Fix</th></tr>
+  <tr><td>"Cannot reach the TrdoMode server"</td><td>Start <code>manage.py runserver</code> (section 1).</td></tr>
+  <tr><td>"The server has no market data yet"</td><td>Run <code>setup_trdomode</code> once.</td></tr>
+  <tr><td>Search doesn't find a stock</td><td>Run <code>load_nse_equities</code>. SME-platform stocks are not included.</td></tr>
+  <tr><td>"Price history … is not available"</td><td>The source has no data for that symbol (new or suspended listing). Try later.</td></tr>
+  <tr><td>A searched stock's last day looks flat</td><td>The source hasn't published that session yet; it fills in on a later open.</td></tr>
+  <tr><td>"Insufficient simulated cash"</td><td>Lower the quantity; the cost panel shows value + charges.</td></tr>
+  <tr><td>"Intraday (MIS) orders are accepted only…"</td><td>It's outside 09:15–15:20 IST or a holiday; use Delivery (CNC).</td></tr>
+  <tr><td>My limit order disappeared</td><td>Orders are valid for the day only; unfilled ones are cancelled at the close.</td></tr>
+  <tr><td>Badge shows Delayed or Stored in market hours</td><td>The live stream stopped; check the server terminal and <code>/admin</code> → Sync runs.</td></tr>
+  <tr><td>Market shows open on a holiday</td><td>Load the holiday list (section 27).</td></tr>
+  <tr><td>My stock fell below my stop but wasn't sold</td><td>A stop on a buy is a plan only. Place a separate <strong>Sell · SL</strong> order (section 8).</td></tr>
+  <tr><td>I don't see the Trade setup card</td><td>Rebuild the website: <code>npm run build</code> in the project folder, then reload. A stock needs about 240 days of history for the card.</td></tr>
+  <tr><td>Quant Lab shows WAIT for everything</td><td>No strategy approved yet, or your risk limits block trades.</td></tr>
+  <tr><td>Signed out / "Too many requests"</td><td>Sessions last 7 days; sign in again. Wait a minute after many requests.</td></tr>
+  <tr><td><code>Activate.ps1</code> not found</td><td>Call <code>.\.venv\Scripts\python.exe</code> directly, or recreate the scripts with <code>python -m venv .venv</code> in <code>backend</code>.</td></tr>
+</table></div>
+
+<footer>TrdoMode · user manual · 24 Nov 2026 · Simulated trading on real market data. Not investment advice.</footer>
+</div>
+</body>
+</html>
